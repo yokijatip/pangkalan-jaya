@@ -1,0 +1,17 @@
+PJ Bordir
+token                 terang      gelap
+background            #FFFFFF     #0B1712
+foreground            #0B2219     #F3F2EB
+primary               #14422F     #E1B761
+primary-foreground    #FAF5E6     #091D15
+secondary             #E7F2EB     #20362D
+accent                #E3F1E9     #203A30
+muted-foreground      #4E5F57     #A6B4A8
+border                #D8E1DB     #273A32
+destructive           #C22823     #F9786C
+sidebar               #EBF5EF     #05100C
+chart-1               #14422F     #E1B761
+chart-2               #DEAF56     #479171
+chart-3               #4A896D     #EED9A6
+chart-4               #A87431     #2B614A
+chart-5               #A1C8B5     #C7894A

@@ -47,6 +47,14 @@ export const navGroups: NavGroup[] = [
       },
 
       {
+        title: 'Pesanan',
+        url: '/dashboard/pesanan',
+        icon: 'post',
+        shortcut: ['o', 'o'],
+        isActive: false,
+        items: []
+      },
+      {
         title: 'Product',
         url: '/dashboard/product',
         icon: 'product',
@@ -55,39 +63,38 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Users',
+        title: 'Karyawan',
         url: '/dashboard/users',
         icon: 'teams',
         shortcut: ['u', 'u'],
+        access: { role: 'pemilik' },
         isActive: false,
         items: []
       },
       {
-        title: 'Kanban',
-        url: '/dashboard/kanban',
-        icon: 'kanban',
-        shortcut: ['k', 'k'],
-        isActive: false,
-        items: []
-      },
-      {
-        title: 'Chat',
-        url: '/dashboard/chat',
-        icon: 'chat',
-        shortcut: ['c', 'c'],
-        isActive: false,
-        items: []
-      },
-      {
-        title: 'AI Chat',
-        url: '/dashboard/ai-chat',
-        icon: 'sparkles',
-        shortcut: ['a', 'i'],
-        isActive: false,
-        items: []
+        title: 'Keuangan',
+        url: '#',
+        icon: 'creditCard',
+        access: { role: 'pemilik' },
+        isActive: true,
+        items: [
+          {
+            title: 'Ringkasan',
+            url: '/dashboard/keuangan',
+            icon: 'trendingUp',
+            shortcut: ['k', 'u']
+          },
+          { title: 'Transaksi', url: '/dashboard/keuangan/transaksi', icon: 'post' },
+          { title: 'Aset & Utang', url: '/dashboard/keuangan/aset', icon: 'product' },
+          { title: 'Laporan & Tutup Buku', url: '/dashboard/keuangan/laporan', icon: 'post' }
+        ]
       }
     ]
-  },
+  }
+];
+
+// Hidden from the sidebar and Cmd+K; pages stay reachable by URL. Move into navGroups to show.
+export const hiddenNavGroups: NavGroup[] = [
   {
     label: 'Elements',
     items: [
@@ -140,38 +147,6 @@ export const navGroups: NavGroup[] = [
         icon: 'warning',
         isActive: false,
         items: []
-      }
-    ]
-  },
-  {
-    label: '',
-    items: [
-      {
-        title: 'Account',
-        url: '#',
-        icon: 'account',
-        isActive: true,
-        items: [
-          {
-            title: 'Notifications',
-            url: '/dashboard/notifications',
-            icon: 'notification',
-            shortcut: ['n', 'n']
-          },
-          {
-            title: 'Settings',
-            url: '/dashboard/settings',
-            icon: 'settings',
-            shortcut: ['s', 's']
-          },
-
-          {
-            title: 'Login',
-            shortcut: ['l', 'l'],
-            url: '/',
-            icon: 'login'
-          }
-        ]
       }
     ]
   }

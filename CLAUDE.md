@@ -18,3 +18,47 @@ This is a Next.js 16 + shadcn/ui admin dashboard starter kit.
 - **Forms** — `useAppForm` from `@/lib/form` (TanStack `createFormHook`) + `form.AppField` rendering the field components in `@/components/forms/fields` (`field.TextField`, `field.SelectField`, …); each component is the shadcn TanStack Form doc anatomy; raw `form.Field` for one-off custom fields; form-level Zod `onSubmit` validators
 - **Page headers** — use `PageContainer` props (`pageTitle`, `pageDescription`, `pageHeaderAction`), never import `<Heading>` manually
 - **Formatting** — single quotes, JSX single quotes, no trailing comma, 2-space indent
+
+
+## Konteks bisnis: Pangkalan Jaya
+ERP untuk bisnis keperluan konveksi. Sekarang: swarovski gosok; nanti bisban, bordiran, dll.
+Jawab dalam Bahasa Indonesia.
+
+- Clerk sudah dihapus. Database, login, dan foto pakai Supabase. Package manager: Bun.
+- Peran pemilik dan karyawan. Karyawan tidak boleh melihat modal dan untung.
+- Pesanan dari WhatsApp, marketplace, Facebook, lainnya.
+- Ada katalog motif dan desain custom, harga bisa beda, ada DP.
+- Status: baru, diproses, siap, dikirim, selesai.
+- Tabel: profil, motif, bahan, bahan_harga, produksi, pesanan, pesanan_item, item_modal, biaya.
+  Semua pakai RLS. Produksi dicatat lewat fungsi catat_produksi.
+- Nanti app Android: Kotlin + Jetpack Compose.
+
+## Logo dan tampilan
+- Logo: Bordir. Pakai `<Logo />` dan `<LogoMark />` dari `@/components/logo`, jangan menggambar ulang logo.
+- File yang dipakai web ada di `public/logo/`. File lengkap (SVG, PNG, JPG) ada di `pangkalan_jaya_logo/`, jangan di-import dari kode.
+- Tema: `pangkalan-jaya` (`src/styles/themes/pangkalan-jaya.css`), yaitu tampilan Vercel bawaan template dengan aksen emas `#E3B658` di `--chart-1`. Pertahankan tampilan ini.
+- Pakai token tema (`bg-primary`, `text-chart-1`, dan seterusnya), jangan menulis kode warna langsung di komponen.
+- Warna logo: hijau botol `#12402F`, emas `#E3B658`, emas tua `#B98528`.
+
+## Aturan tampilan (wajib)
+- Jangan mengubah tampilan, layout, atau tema yang sudah ada.
+- Menambah atau menghapus fitur tidak boleh membawa tampilan atau gaya baru. Pakai halaman, komponen, dan pola template yang sudah ada, lalu ganti isinya saja.
+- Contoh: dashboard tetap memakai `/dashboard/overview` (grid kartu dan grafik di `src/features/overview/`), hanya data dan labelnya yang diganti. Daftar data memakai tabel seperti halaman product, form memakai komponen form yang sudah ada. Fitur lain sama.
+- Jangan mengganti halaman template dengan halaman buatan sendiri yang lebih sederhana.
+- Menghapus fitur berarti hanya fitur yang diminta; halaman lain dibiarkan.
+
+## Progres
+Per 31 Desember 2026.
+
+Sudah jalan:
+- Login Supabase (`/login`, sesi dijaga di `src/proxy.ts`), tanpa daftar publik.
+- Karyawan (`/dashboard/users`, tabel `profil`), khusus pemilik.
+- Pesanan (`/dashboard/pesanan`, `src/features/orders/`).
+- Keuangan, khusus pemilik: ringkasan, transaksi, aset & utang, laporan & tutup buku (`src/features/keuangan/`).
+- Halaman motif, bahan, produksi, biaya, laporan sudah ada (`src/features/erp/`), tetapi disembunyikan dari menu; menunya di `src/config/nav-config.erp.ts`.
+- Logo, ikon PWA, tema `pangkalan-jaya`.
+
+Catatan:
+- Halaman Product dan overview masih data contoh dari template.
+- Skema database hanya ada di project Supabase `pangkalan-jaya-db`; belum ada file migrasi di repo. Selain tabel di atas ada `aset` dan `tutup_buku`.
+- Remote `origin` masih menunjuk ke repo template (Kiranism). Jangan push ke sana.

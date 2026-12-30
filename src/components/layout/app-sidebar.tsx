@@ -25,11 +25,13 @@ import {
 } from '@/components/ui/sidebar';
 import { navGroups } from '@/config/nav-config';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
+import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icons } from '@/components/icons';
+import { Logo, LogoMark } from '@/components/logo';
 
 // Nav styling lives here so ui/sidebar.tsx stays identical to upstream.
 // Active = soft pill + medium weight + primary-coloured icon. Hover is the same pill at 30%,
@@ -52,7 +54,16 @@ export default function AppSidebar() {
 
   return (
     <Sidebar collapsible='icon' variant='inset'>
-      <SidebarHeader className={railPadding} />
+      <SidebarHeader className={railPadding}>
+        <Link href='/dashboard/overview' className='flex h-10 items-center px-1'>
+          <span className='group-data-[collapsible=icon]:hidden'>
+            <Logo height={32} />
+          </span>
+          <span className='hidden group-data-[collapsible=icon]:-mx-1 group-data-[collapsible=icon]:block'>
+            <LogoMark size={32} />
+          </span>
+        </Link>
+      </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
         {filteredGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className={railPadding}>
@@ -257,7 +268,7 @@ function NavUser() {
             }
           >
             <Icons.account />
-            <span className='truncate'>Account</span>
+            <span className='truncate'>Akun</span>
             <Icons.chevronsUpDown className='text-muted-foreground ml-auto size-4' />
           </DropdownMenuTrigger>
           {/* Desktop: opens to the right, bottom edge aligned with the content panel
@@ -271,7 +282,7 @@ function NavUser() {
             alignOffset={isMobile ? 0 : -8}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Account</DropdownMenuLabel>
+              <DropdownMenuLabel>Akun</DropdownMenuLabel>
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
                 Notifications
@@ -279,6 +290,16 @@ function NavUser() {
               <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
                 <Icons.settings />
                 Settings
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={async () => {
+                  await createClient().auth.signOut({ scope: 'local' });
+                  // Full load drops cached data of the signed-out user.
+                  window.location.assign('/login');
+                }}
+              >
+                <Icons.logout />
+                Keluar
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

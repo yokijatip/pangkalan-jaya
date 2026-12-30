@@ -21,9 +21,7 @@ const MAX_VISIBLE = 5;
 const actionRoutes: Record<string, string> = {
   view: '/dashboard/overview',
   'view-product': '/dashboard/product',
-  billing: '/dashboard/overview',
-  open: '/dashboard/kanban',
-  'open-chat': '/dashboard/chat'
+  billing: '/dashboard/overview'
 };
 
 export function NotificationCenter() {

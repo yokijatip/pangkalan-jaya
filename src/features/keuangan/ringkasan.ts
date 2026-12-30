@@ -1,0 +1,99 @@
+import { BUKAN_USAHA, type Transaksi } from './api/types';
+
+type Row = Pick<Transaksi, 'tanggal' | 'jenis' | 'kategori' | 'jumlah'>;
+
+const sum = (rows: Row[]) => rows.reduce((total, r) => total + r.jumlah, 0);
+
+/** Percent change, null when there is nothing to compare with. */
+const delta = (now: number, before: number) =>
+  before ? Math.round(((now - before) / before) * 1000) / 10 : null;
+
+const perKategori = (rows: Row[]) => {
+  const total = sum(rows);
+  return [...new Set(rows.map((r) => r.kategori))]
+    .map((name) => {
+      const value = sum(rows.filter((r) => r.kategori === name));
+      return { name, value, persen: Math.round((value / total) * 100) };
+    })
+    .toSorted((a, b) => b.value - a.value);
+};
+
+/** Cash-basis profit and loss, plus the balance sheet as of the end of `bulan` (YYYY-MM). */
+export function hitungLaporanBulan(transaksi: Row[], aset: Row[], bulan: string) {
+  const sampai = transaksi.filter((r) => r.tanggal.slice(0, 7) <= bulan);
+  const ini = sampai.filter((r) => r.tanggal.startsWith(bulan));
+  const jenis = (rows: Row[], value: string) => rows.filter((r) => r.jenis === value);
+  const saldo = (rows: Row[]) => sum(jenis(rows, 'masuk')) - sum(jenis(rows, 'keluar'));
+  const usaha = ini.filter((r) => !BUKAN_USAHA.includes(r.kategori));
+  const pendapatan = perKategori(jenis(usaha, 'masuk'));
+  const beban = perKategori(jenis(usaha, 'keluar'));
+  const harta = aset.filter((r) => r.tanggal.slice(0, 7) <= bulan);
+
+  const kasAkhir = saldo(sampai);
+  return {
+    pendapatan,
+    beban,
+    laba: sum(jenis(usaha, 'masuk')) - sum(jenis(usaha, 'keluar')),
+    kasAwal: kasAkhir - saldo(ini),
+    masuk: sum(jenis(ini, 'masuk')),
+    keluar: sum(jenis(ini, 'keluar')),
+    kasAkhir,
+    aset: sum(jenis(harta, 'aset')),
+    hutang: sum(jenis(harta, 'hutang')),
+    piutang: sum(jenis(harta, 'piutang'))
+  };
+}
+
+/** Capital the owner put in, minus what was taken out. */
+export const hitungModal = (transaksi: Row[]) =>
+  sum(transaksi.filter((r) => ['Modal awal', 'Tambahan modal'].includes(r.kategori))) -
+  sum(transaksi.filter((r) => r.kategori === 'Prive'));
+
+/** `today` is YYYY-MM-DD in the shop's time zone. */
+export function hitungRingkasan(transaksi: Row[], aset: Row[], today: string) {
+  const [year, month] = today.split('-').map(Number);
+  const bulan = Array.from({ length: 12 }, (_, i) =>
+    new Date(Date.UTC(year, month - 12 + i, 1)).toISOString().slice(0, 7)
+  ).map((key) => {
+    const rows = transaksi.filter((r) => r.tanggal.startsWith(key));
+    return {
+      key,
+      masuk: sum(rows.filter((r) => r.jenis === 'masuk')),
+      keluar: sum(rows.filter((r) => r.jenis === 'keluar'))
+    };
+  });
+  const [lalu, ini] = bulan.slice(-2);
+  const jenis = (rows: Row[], value: string) => rows.filter((r) => r.jenis === value);
+
+  const kas = sum(jenis(transaksi, 'masuk')) - sum(jenis(transaksi, 'keluar'));
+  const totalAset = sum(jenis(aset, 'aset'));
+  const hutang = sum(jenis(aset, 'hutang'));
+  const piutang = sum(jenis(aset, 'piutang'));
+
+  return {
+    kas,
+    modal: hitungModal(transaksi),
+    laba: hitungLaporanBulan(transaksi, aset, ini.key).laba,
+    aset: totalAset,
+    hutang,
+    piutang,
+    bersih: kas + totalAset + piutang - hutang,
+    masuk: {
+      value: ini.masuk,
+      delta: delta(ini.masuk, lalu.masuk),
+      spark: bulan.map((b) => b.masuk)
+    },
+    keluar: {
+      value: ini.keluar,
+      delta: delta(ini.keluar, lalu.keluar),
+      spark: bulan.map((b) => b.keluar)
+    },
+    arus: bulan,
+    pengeluaran: perKategori(
+      jenis(transaksi, 'keluar').filter((r) => r.tanggal.startsWith(ini.key))
+    ),
+    komposisiAset: perKategori(jenis(aset, 'aset'))
+  };
+}
+
+export type Ringkasan = ReturnType<typeof hitungRingkasan>;

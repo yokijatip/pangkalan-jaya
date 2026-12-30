@@ -18,14 +18,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { userMutations, userQueries } from '../api/queries';
 import type { User } from '../api/types';
 import { toast } from 'sonner';
-import { userSchema, type UserFormValues } from '../schemas/user';
-import { ROLE_OPTIONS } from './users-table/options';
-
-const STATUS_OPTIONS = [
-  { value: 'Active', label: 'Active' },
-  { value: 'Inactive', label: 'Inactive' },
-  { value: 'Invited', label: 'Invited' }
-];
+import type * as z from 'zod';
+import { userSchema, userUpdateSchema, type UserFormValues } from '../schemas/user';
+import { FORM_ROLE_OPTIONS, STATUS_OPTIONS, TIPE_GAJI_OPTIONS } from './users-table/options';
 
 interface UserFormSheetProps {
   user?: User;
@@ -40,35 +35,43 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
   const createMutation = useMutation({
     ...userMutations.create(),
     onSuccess: () => {
-      toast.success('User created');
+      toast.success('Karyawan ditambahkan');
       onOpenChange(false);
       form.reset();
     },
-    onError: () => toast.error("Couldn't create user. Try again."),
+    onError: (error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: userQueries.all() })
   });
 
   const updateMutation = useMutation({
     ...userMutations.update(),
     onSuccess: () => {
-      toast.success('User updated');
+      toast.success('Karyawan disimpan');
       onOpenChange(false);
     },
-    onError: () => toast.error("Couldn't update user. Try again."),
+    onError: (error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: userQueries.all() })
   });
 
   const form = useAppForm({
     defaultValues: {
-      first_name: user?.first_name ?? '',
-      last_name: user?.last_name ?? '',
+      nama: user?.nama ?? '',
       email: user?.email ?? '',
-      phone: user?.phone ?? '',
-      role: user?.role ?? '',
-      status: user?.status ?? 'Active'
+      password: '',
+      peran: user?.peran === 'pemilik' ? 'pemilik' : 'karyawan',
+      status: user?.peran === 'nonaktif' ? 'nonaktif' : 'aktif',
+      telepon: user?.telepon ?? '',
+      alamat: user?.alamat ?? '',
+      bank: user?.bank ?? '',
+      no_rekening: user?.no_rekening ?? '',
+      tipe_gaji: user?.tipe_gaji ?? '',
+      gaji: user?.gaji ?? 0
     } as UserFormValues,
     validators: {
-      onSubmit: userSchema
+      onSubmit: (isEdit ? userUpdateSchema : userSchema) as z.ZodType<
+        UserFormValues,
+        UserFormValues
+      >
     },
     onSubmit: async ({ value }) => {
       if (isEdit) {
@@ -85,11 +88,9 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className='flex flex-col'>
         <SheetHeader>
-          <SheetTitle>{isEdit ? 'Edit User' : 'New User'}</SheetTitle>
+          <SheetTitle>{isEdit ? 'Ubah Karyawan' : 'Karyawan Baru'}</SheetTitle>
           <SheetDescription>
-            {isEdit
-              ? 'Update the user details below.'
-              : 'Fill in the details to create a new user.'}
+            {isEdit ? 'Ubah data karyawan.' : 'Buat akun masuk untuk karyawan.'}
           </SheetDescription>
         </SheetHeader>
 
@@ -103,52 +104,45 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
             }}
           >
             <FieldGroup>
-              <div className='grid grid-cols-2 gap-4'>
-                <form.AppField
-                  name='first_name'
-                  children={(field) => (
-                    <field.TextField label='First Name' required placeholder='John' />
-                  )}
-                />
-                <form.AppField
-                  name='last_name'
-                  children={(field) => (
-                    <field.TextField label='Last Name' required placeholder='Doe' />
-                  )}
-                />
-              </div>
-
               <form.AppField
-                name='email'
-                children={(field) => (
-                  <field.TextField
-                    label='Email'
-                    required
-                    type='email'
-                    placeholder='john@example.com'
+                name='nama'
+                children={(field) => <field.TextField label='Nama lengkap' required />}
+              />
+
+              {!isEdit && (
+                <>
+                  <form.AppField
+                    name='email'
+                    children={(field) => <field.TextField label='Email' required type='email' />}
                   />
-                )}
-              />
+                  <form.AppField
+                    name='password'
+                    children={(field) => (
+                      <field.TextField label='Kata sandi' required type='password' />
+                    )}
+                  />
+                </>
+              )}
 
               <form.AppField
-                name='phone'
-                children={(field) => (
-                  <field.TextField label='Phone' required type='tel' placeholder='(555) 123-4567' />
-                )}
+                name='telepon'
+                children={(field) => <field.TextField label='Nomor telepon' type='tel' />}
               />
-
               <form.AppField
-                name='role'
+                name='alamat'
+                children={(field) => <field.TextareaField label='Alamat' />}
+              />
+              <form.AppField
+                name='peran'
                 children={(field) => (
                   <field.SelectField
-                    label='Role'
+                    label='Peran'
                     required
-                    options={ROLE_OPTIONS}
-                    placeholder='Select role'
+                    options={FORM_ROLE_OPTIONS}
+                    placeholder='Pilih'
                   />
                 )}
               />
-
               <form.AppField
                 name='status'
                 children={(field) => (
@@ -156,9 +150,31 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                     label='Status'
                     required
                     options={STATUS_OPTIONS}
-                    placeholder='Select status'
+                    placeholder='Pilih'
                   />
                 )}
+              />
+              <form.AppField
+                name='tipe_gaji'
+                children={(field) => (
+                  <field.SelectField
+                    label='Tipe penggajian'
+                    options={TIPE_GAJI_OPTIONS}
+                    placeholder='Pilih'
+                  />
+                )}
+              />
+              <form.AppField
+                name='gaji'
+                children={(field) => <field.TextField label='Jumlah gaji (Rp)' type='number' />}
+              />
+              <form.AppField
+                name='bank'
+                children={(field) => <field.TextField label='Bank / e-wallet' />}
+              />
+              <form.AppField
+                name='no_rekening'
+                children={(field) => <field.TextField label='Nomor rekening / e-wallet' />}
               />
             </FieldGroup>
           </form>
@@ -166,10 +182,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
 
         <SheetFooter>
           <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
-            Cancel
+            Batal
           </Button>
           <LoadingButton loading={isPending} type='submit' form='user-form-sheet'>
-            {isEdit ? 'Update User' : 'Create User'}
+            {isEdit ? 'Simpan' : 'Tambah'}
           </LoadingButton>
         </SheetFooter>
       </SheetContent>
@@ -183,7 +199,7 @@ export function UserFormSheetTrigger() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <Icons.add className='mr-2 h-4 w-4' /> Add User
+        <Icons.add className='mr-2 h-4 w-4' /> Tambah Karyawan
       </Button>
       <UserFormSheet open={open} onOpenChange={setOpen} />
     </>

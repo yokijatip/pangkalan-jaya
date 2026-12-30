@@ -28,15 +28,32 @@ type KpiKey = (typeof kpis)[number]['key'];
 
 export function KpiTile({
   kpiKey,
+  ...props
+}: {
+  kpiKey: KpiKey;
+  bars?: boolean;
+  className?: string;
+}) {
+  return <KpiCard kpi={kpis.find((k) => k.key === kpiKey)!} {...props} />;
+}
+
+export function KpiCard({
+  kpi,
   bars,
   className
 }: {
-  kpiKey: KpiKey;
+  kpi: {
+    label: string;
+    value: string;
+    hint: string;
+    icon: React.ComponentType<{ className?: string }>;
+    delta?: number | null;
+    spark?: number[];
+  };
   /** Bars fill the tile under the number instead of a small sparkline beside it */
   bars?: boolean;
   className?: string;
 }) {
-  const kpi = kpis.find((k) => k.key === kpiKey)!;
   return (
     <Card className={cn('justify-between', className)}>
       <CardHeader>
@@ -44,11 +61,13 @@ export function KpiTile({
           <IconChip icon={kpi.icon} className='size-7' />
           {kpi.label}
         </CardDescription>
-        <CardAction>
-          <Delta value={kpi.delta} />
-        </CardAction>
+        {kpi.delta != null && (
+          <CardAction>
+            <Delta value={kpi.delta} />
+          </CardAction>
+        )}
       </CardHeader>
-      {bars ? (
+      {bars && kpi.spark ? (
         <CardContent className='flex flex-1 flex-col gap-3'>
           <div className='flex items-baseline gap-2'>
             <span className='text-2xl font-semibold tracking-tight tabular-nums'>{kpi.value}</span>
@@ -62,7 +81,7 @@ export function KpiTile({
             <span className='text-2xl font-semibold tracking-tight tabular-nums'>{kpi.value}</span>
             <span className='text-muted-foreground text-xs'>{kpi.hint}</span>
           </div>
-          <Sparkline data={kpi.spark} className='h-10 w-24' />
+          {kpi.spark && <Sparkline data={kpi.spark} className='h-10 w-24' />}
         </CardContent>
       )}
     </Card>

@@ -1,5 +1,5 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query';
-import { createUser, deleteUser, getUsers, updateUser } from './service';
+import { createUser, getUsers, updateUser } from './service';
 import type { User, UserFilters, UserMutationPayload } from './types';
 
 export type { User };
@@ -25,11 +25,7 @@ export const userMutations = {
     }),
   update: () =>
     mutationOptions({
-      mutationFn: ({ id, values }: { id: number; values: UserMutationPayload }) =>
+      mutationFn: ({ id, values }: { id: string; values: UserMutationPayload }) =>
         updateUser(id, values)
-    }),
-  delete: () =>
-    mutationOptions({
-      mutationFn: (id: number) => deleteUser(id)
     })
 };

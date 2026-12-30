@@ -1,37 +1,31 @@
-// ============================================================
-// Route Handler — Users (list + create)
-// ============================================================
-// The browser's API for users (called from features/users/api/service.ts).
-// Each handler checks auth, then calls the server data layer in
-// features/users/api/data.ts. Connect your database or backend there,
-// not here.
-// ============================================================
-
 import { createUser, getUsers } from '@/features/users/api/data';
 import { NextRequest, NextResponse } from 'next/server';
 
+const fail = (error: unknown) =>
+  NextResponse.json({ message: (error as Error).message }, { status: 400 });
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
-
-  const page = Number(searchParams.get('page') ?? 1);
-  const limit = Number(searchParams.get('limit') ?? 10);
-  const roles = searchParams.get('roles') ?? undefined;
-  const search = searchParams.get('search') ?? undefined;
-  const sort = searchParams.get('sort') ?? undefined;
-
-  const data = await getUsers({
-    page,
-    limit,
-    roles,
-    search,
-    sort
-  });
-
-  return NextResponse.json(data);
+  try {
+    return NextResponse.json(
+      await getUsers({
+        page: Number(searchParams.get('page') ?? 1),
+        limit: Number(searchParams.get('limit') ?? 10),
+        roles: searchParams.get('roles') ?? undefined,
+        search: searchParams.get('search') ?? undefined,
+        sort: searchParams.get('sort') ?? undefined
+      })
+    );
+  } catch (error) {
+    return fail(error);
+  }
 }
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const data = await createUser(body);
-  return NextResponse.json(data, { status: 201 });
+  try {
+    await createUser(await request.json());
+    return NextResponse.json({ ok: true }, { status: 201 });
+  } catch (error) {
+    return fail(error);
+  }
 }

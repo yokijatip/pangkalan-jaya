@@ -383,10 +383,15 @@ export function GoalRing({ value, className }: { value: number; className?: stri
   );
 }
 
-export function ChannelBars() {
+export function ChannelBars({
+  data = channels
+}: {
+  data?: { name: string; value: number; visitors: string }[];
+}) {
+  const max = Math.max(1, ...data.map((c) => c.value));
   return (
     <ul className='flex flex-col gap-3'>
-      {channels.map((c) => (
+      {data.map((c) => (
         <li key={c.name} className='flex flex-col gap-1.5'>
           <div className='flex items-center justify-between text-sm'>
             <span>{c.name}</span>
@@ -397,7 +402,7 @@ export function ChannelBars() {
           <div className='bg-muted h-1.5 overflow-hidden rounded-full'>
             <div
               className='bg-chart-1 h-full rounded-full'
-              style={{ width: `${(c.value / channels[0].value) * 100}%` }}
+              style={{ width: `${(c.value / max) * 100}%` }}
             />
           </div>
         </li>

@@ -19,10 +19,6 @@ export async function createUser(data: UserMutationPayload) {
   return apiClient('/users', { method: 'POST', body: JSON.stringify(data) });
 }
 
-export async function updateUser(id: number, data: UserMutationPayload) {
+export async function updateUser(id: string, data: UserMutationPayload) {
   return apiClient(`/users/${id}`, { method: 'PUT', body: JSON.stringify(data) });
-}
-
-export async function deleteUser(id: number) {
-  return apiClient(`/users/${id}`, { method: 'DELETE' });
 }

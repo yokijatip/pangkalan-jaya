@@ -143,10 +143,10 @@ export default function StatesViewPage() {
               </EmptyHeader>
               <EmptyContent>
                 <Link
-                  href='/dashboard/kanban'
+                  href='/dashboard/product'
                   className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
                 >
-                  Open the board
+                  Open products
                   <Icons.arrowRight />
                 </Link>
               </EmptyContent>
