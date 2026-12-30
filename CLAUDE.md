@@ -61,4 +61,4 @@ Sudah jalan:
 Catatan:
 - Halaman Product dan overview masih data contoh dari template.
 - Skema database hanya ada di project Supabase `pangkalan-jaya-db`; belum ada file migrasi di repo. Selain tabel di atas ada `aset` dan `tutup_buku`.
-- Remote `origin` masih menunjuk ke repo template (Kiranism). Jangan push ke sana.
+- Remote `origin` = `yokijatip/pangkalan-jaya`; `upstream` = template Kiranism (jangan push ke sana).
