@@ -63,6 +63,22 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: 'Produksi',
+        url: '/dashboard/produksi',
+        icon: 'kanban',
+        shortcut: ['r', 'r'],
+        isActive: false,
+        items: []
+      },
+      {
+        title: 'Bahan',
+        url: '/dashboard/bahan',
+        icon: 'palette',
+        shortcut: ['b', 'b'],
+        isActive: false,
+        items: []
+      },
+      {
         title: 'Karyawan',
         url: '/dashboard/users',
         icon: 'teams',

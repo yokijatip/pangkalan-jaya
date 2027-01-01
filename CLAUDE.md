@@ -48,17 +48,19 @@ Jawab dalam Bahasa Indonesia.
 - Menghapus fitur berarti hanya fitur yang diminta; halaman lain dibiarkan.
 
 ## Progres
-Per 31 Desember 2026.
+Per 1 Januari 2027.
 
 Sudah jalan:
 - Login Supabase (`/login`, sesi dijaga di `src/proxy.ts`), tanpa daftar publik.
 - Karyawan (`/dashboard/users`, tabel `profil`), khusus pemilik.
-- Pesanan (`/dashboard/pesanan`, `src/features/orders/`).
+- Pesanan (`/dashboard/pesanan`, `src/features/orders/`), untuk semua kategori produk. Sisa bayar dihitung sebagai piutang di Keuangan.
+- Produk (`/dashboard/product`, `src/features/products/`): data dari tabel `motif`, dengan kategori, foto (bucket `produk`), dan halaman detail.
+- Produksi dan Bahan (`src/features/erp/`) ada di menu. Bahan dihitung per kategori produk. Stok produk bertambah lewat produksi dan berkurang saat pesanan `dikirim`.
 - Keuangan, khusus pemilik: ringkasan, transaksi, aset & utang, laporan & tutup buku (`src/features/keuangan/`).
-- Halaman motif, bahan, produksi, biaya, laporan sudah ada (`src/features/erp/`), tetapi disembunyikan dari menu; menunya di `src/config/nav-config.erp.ts`.
+- Halaman motif, biaya, laporan sudah ada (`src/features/erp/`), tetapi disembunyikan dari menu; menunya di `src/config/nav-config.erp.ts`.
 - Logo, ikon PWA, tema `pangkalan-jaya`.
 
 Catatan:
-- Halaman Product dan overview masih data contoh dari template.
-- Skema database hanya ada di project Supabase `pangkalan-jaya-db`; belum ada file migrasi di repo. Selain tabel di atas ada `aset` dan `tutup_buku`.
+- Halaman overview masih data contoh dari template.
+- Skema awal database hanya ada di project Supabase `pangkalan-jaya-db`; perubahan sejak 31 Desember 2026 ada di `supabase/migrations/` dan dijalankan manual di SQL Editor. Selain tabel di atas ada `aset`, `tutup_buku`, dan `kategori`.
 - Remote `origin` = `yokijatip/pangkalan-jaya`; `upstream` = template Kiranism (jangan push ke sana).

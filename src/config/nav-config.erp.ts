@@ -8,9 +8,7 @@ export const erpNavGroups: NavGroup[] = [
     items: [
       { title: 'Dashboard', url: '/dashboard/ringkasan', icon: 'dashboard', shortcut: ['d', 'd'] },
       { title: 'Pesanan', url: '/dashboard/pesanan', icon: 'post', shortcut: ['p', 'p'] },
-      { title: 'Produksi', url: '/dashboard/produksi', icon: 'kanban', shortcut: ['r', 'r'] },
-      { title: 'Motif', url: '/dashboard/motif', icon: 'palette', shortcut: ['m', 'm'] },
-      { title: 'Bahan', url: '/dashboard/bahan', icon: 'product', shortcut: ['b', 'b'] }
+      { title: 'Motif', url: '/dashboard/motif', icon: 'palette', shortcut: ['m', 'm'] }
     ]
   },
   {
