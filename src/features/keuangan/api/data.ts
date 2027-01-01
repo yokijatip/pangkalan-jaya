@@ -5,12 +5,15 @@ import { transaksiSchema } from '../schemas/transaksi';
 import {
   BUKU,
   ringkas,
+  type BarisTransaksi,
   type Buku,
   type Transaksi,
   type TransaksiFilters,
   type TransaksiResponse,
   type TutupBuku
 } from './types';
+
+const KOLOM = 'id, tanggal, jenis, kategori, keterangan, jumlah';
 
 // RLS lets only the owner read or write both tables.
 const SORTABLE: Record<string, string> = {
@@ -30,7 +33,11 @@ export async function getTransaksi({
   const db = await createClient();
   let query = db
     .from(BUKU[buku].tabel)
-    .select('id, tanggal, jenis, kategori, keterangan, jumlah', { count: 'exact' });
+    .select(buku === 'aset' ? KOLOM : `${KOLOM}, pihak, metode, catatan, nota`, { count: 'exact' })
+    .in(
+      'jenis',
+      BUKU[buku].jenis.map((j) => j.value)
+    );
   if (search) query = query.ilike('keterangan', `%${search}%`);
   if (jenis) query = query.in('jenis', jenis.split(','));
   const [by] = sort ? (JSON.parse(sort) as { id: string; desc: boolean }[]) : [];
@@ -54,7 +61,7 @@ export async function getTransaksi({
   if (error) throw new Error(error.message);
   return {
     total: list.count ?? 0,
-    transaksi: list.data as Transaksi[],
+    transaksi: list.data as unknown as BarisTransaksi[],
     ringkasan: ringkas(monthly.data as Transaksi[])
   };
 }
@@ -80,24 +87,24 @@ export async function updateTransaksi(buku: Buku, id: number, payload: unknown) 
   const db = await createClient();
   const row = transaksiSchema(buku).parse(payload);
   let query = db.from(BUKU[buku].tabel).update(row).eq('id', id);
-  if (buku === 'transaksi') query = query.is('pesanan_id', null);
+  if (buku !== 'aset') query = query.is('pesanan_id', null);
   changed(await query.select('id'), DARI_PESANAN);
 }
 
 export async function deleteTransaksi(buku: Buku, id: number) {
   const db = await createClient();
   let query = db.from(BUKU[buku].tabel).delete().eq('id', id);
-  if (buku === 'transaksi') query = query.is('pesanan_id', null);
+  if (buku !== 'aset') query = query.is('pesanan_id', null);
   changed(await query.select('id'), DARI_PESANAN);
 }
 
 /** Every row, page by page: an all-time balance must not stop at PostgREST's 1000-row cap. */
-export async function getSemua(buku: Buku) {
+export async function getSemua(tabel: 'biaya' | 'aset') {
   const db = await createClient();
   const rows: Transaksi[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db
-      .from(BUKU[buku].tabel)
+      .from(tabel)
       .select('id, tanggal, jenis, kategori, keterangan, jumlah')
       .order('tanggal', { ascending: false })
       .order('id', { ascending: false })
@@ -138,7 +145,7 @@ export async function getTutupBuku() {
 /** The database rejects out-of-order closing and locks transactions up to `bulan`. */
 export async function tutupBuku(bulan: string) {
   const db = await createClient();
-  const [transaksi, aset] = await Promise.all([getSemua('transaksi'), getAset()]);
+  const [transaksi, aset] = await Promise.all([getSemua('biaya'), getAset()]);
   const l = hitungLaporanBulan(transaksi, aset, bulan);
   const { error } = await db.from('tutup_buku').insert({
     bulan,

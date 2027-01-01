@@ -1,7 +1,7 @@
-import { delay } from '@/constants/mock-api';
+import { getDashboard } from '@/features/overview/api/data';
 import { AreaGraph } from '@/features/overview/components/area-graph';
 
 export default async function AreaStats() {
-  await delay(2000);
-  return <AreaGraph />;
+  const { omzet } = await getDashboard();
+  return <AreaGraph data={omzet} />;
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import { Icons } from '@/components/icons';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import {
   Card,
   CardAction,
@@ -11,23 +12,27 @@ import {
   CardTitle
 } from '@/components/ui/card';
 
+import type { Dashboard } from '../dashboard';
 import { SalesList } from './widgets';
 
-export function RecentSales() {
+export function RecentSales({ data, bulanIni }: { data: Dashboard['terbaru']; bulanIni: number }) {
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Recent sales</CardTitle>
-        <CardDescription>265 sales this month</CardDescription>
+        <CardTitle>Pesanan terbaru</CardTitle>
+        <CardDescription>{bulanIni} pesanan bulan ini</CardDescription>
         <CardAction>
-          <Button variant='ghost' size='sm'>
-            View all
+          <Link
+            href='/dashboard/pesanan'
+            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+          >
+            Semua
             <Icons.arrowRight />
-          </Button>
+          </Link>
         </CardAction>
       </CardHeader>
       <CardContent>
-        <SalesList />
+        <SalesList data={data} />
       </CardContent>
     </Card>
   );

@@ -25,151 +25,32 @@ import {
   ChartTooltipContent
 } from '@/components/ui/chart';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import type { Dashboard } from '../dashboard';
 
-// ---------- data ----------
+export type Range = keyof Dashboard['omzet'];
 
-const revenueByRange = {
-  '7d': [
-    { label: 'Mon', revenue: 1840 },
-    { label: 'Tue', revenue: 2310 },
-    { label: 'Wed', revenue: 1980 },
-    { label: 'Thu', revenue: 2760 },
-    { label: 'Fri', revenue: 3120 },
-    { label: 'Sat', revenue: 2540 },
-    { label: 'Sun', revenue: 2890 }
-  ],
-  '30d': Array.from({ length: 30 }, (_, i) => ({
-    label: `${i + 1}`,
-    revenue: Math.round(1800 + Math.sin(i / 3) * 520 + i * 42 + ((i * 37) % 11) * 40)
-  })),
-  '12m': [
-    { label: 'Jan', revenue: 18200 },
-    { label: 'Feb', revenue: 21400 },
-    { label: 'Mar', revenue: 19800 },
-    { label: 'Apr', revenue: 24600 },
-    { label: 'May', revenue: 23100 },
-    { label: 'Jun', revenue: 27900 },
-    { label: 'Jul', revenue: 26300 },
-    { label: 'Aug', revenue: 31200 },
-    { label: 'Sep', revenue: 29800 },
-    { label: 'Oct', revenue: 34500 },
-    { label: 'Nov', revenue: 38100 },
-    { label: 'Dec', revenue: 41700 }
-  ]
-};
-export type Range = keyof typeof revenueByRange;
-
-const rangeTotals: Record<Range, { value: string; delta: number }> = {
-  '7d': { value: '$17,440', delta: 8.2 },
-  '30d': { value: '$71,906', delta: 12.5 },
-  '12m': { value: '$336,600', delta: 24.1 }
-};
-
-export const kpis = [
-  {
-    key: 'customers',
-    short: 'Customers',
-    label: 'New customers',
-    value: '1,234',
-    delta: -2.4,
-    hint: 'vs. last month',
-    icon: Icons.teams,
-    spark: [42, 38, 45, 40, 36, 39, 34, 37, 33, 35, 31, 32]
-  },
-  {
-    key: 'accounts',
-    short: 'Accounts',
-    label: 'Active accounts',
-    value: '45,678',
-    delta: 12.5,
-    hint: 'vs. last month',
-    icon: Icons.user,
-    spark: [20, 24, 23, 28, 30, 29, 34, 36, 35, 40, 43, 46]
-  },
-  {
-    key: 'orders',
-    short: 'Orders',
-    label: 'Orders',
-    value: '3,921',
-    delta: 6.1,
-    hint: 'vs. last month',
-    icon: Icons.product,
-    spark: [30, 32, 29, 35, 34, 38, 37, 41, 39, 43, 42, 45]
-  },
-  {
-    key: 'conversion',
-    short: 'Conversion',
-    label: 'Conversion',
-    value: '4.5%',
-    delta: 0.8,
-    hint: 'vs. last month',
-    icon: Icons.trendingUp,
-    spark: [3.1, 3.4, 3.3, 3.6, 3.8, 3.7, 3.9, 4.1, 4.0, 4.3, 4.4, 4.5]
-  }
-];
-
-const channels = [
-  { name: 'Organic search', value: 38, visitors: '12.4k' },
-  { name: 'Direct', value: 24, visitors: '7.8k' },
-  { name: 'Social', value: 18, visitors: '5.9k' },
-  { name: 'Referral', value: 12, visitors: '3.9k' },
-  { name: 'Email', value: 8, visitors: '2.6k' }
-];
-
-const devices = [
-  { device: 'desktop', visitors: 5420, fill: 'var(--color-desktop)' },
-  { device: 'mobile', visitors: 3890, fill: 'var(--color-mobile)' },
-  { device: 'tablet', visitors: 1210, fill: 'var(--color-tablet)' }
-];
-const deviceConfig = {
-  visitors: { label: 'Visitors' },
-  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
-  tablet: { label: 'Tablet', color: 'var(--chart-3)' }
+const statusConfig = {
+  jumlah: { label: 'Pesanan' },
+  baru: { label: 'Baru', color: 'var(--chart-1)' },
+  diproses: { label: 'Diproses', color: 'var(--chart-2)' },
+  siap: { label: 'Siap', color: 'var(--chart-3)' },
+  dikirim: { label: 'Dikirim', color: 'var(--chart-4)' }
 } satisfies ChartConfig;
 
-const weekly = [
-  { day: 'Mon', new: 120, returning: 210 },
-  { day: 'Tue', new: 160, returning: 240 },
-  { day: 'Wed', new: 140, returning: 220 },
-  { day: 'Thu', new: 190, returning: 280 },
-  { day: 'Fri', new: 230, returning: 300 },
-  { day: 'Sat', new: 170, returning: 190 },
-  { day: 'Sun', new: 150, returning: 180 }
-];
 const weeklyConfig = {
-  new: { label: 'New', color: 'var(--chart-1)' },
-  returning: { label: 'Returning', color: 'var(--chart-2)' }
+  katalog: { label: 'Katalog', color: 'var(--chart-1)' },
+  custom: { label: 'Custom', color: 'var(--chart-2)' }
 } satisfies ChartConfig;
-
-const sales = [
-  { name: 'Olivia Martin', email: 'olivia.martin@email.com', amount: '+$1,999.00' },
-  { name: 'Jackson Lee', email: 'jackson.lee@email.com', amount: '+$39.00' },
-  { name: 'Isabella Nguyen', email: 'isabella.nguyen@email.com', amount: '+$299.00' },
-  { name: 'William Kim', email: 'will@email.com', amount: '+$99.00' },
-  { name: 'Sofia Davis', email: 'sofia.davis@email.com', amount: '+$39.00' }
-];
-
-const activity = [
-  { icon: Icons.creditCard, text: 'Payout of $12,400 sent', time: '2m ago' },
-  { icon: Icons.teams, text: '18 new team invites accepted', time: '1h ago' },
-  { icon: Icons.product, text: 'Low stock: Wireless Headphones', time: '3h ago' },
-  { icon: Icons.badgeCheck, text: 'Quarterly report published', time: 'Yesterday' }
-];
-
-const topProducts = [
-  { name: 'Wireless Headphones', sold: 1204, share: 86 },
-  { name: 'Smart Watch S2', sold: 932, share: 67 },
-  { name: 'Ergo Desk Chair', sold: 611, share: 44 },
-  { name: 'USB-C Dock', sold: 408, share: 29 }
-];
 
 const initials = (name: string) =>
   name
     .split(' ')
     .map((part) => part[0])
-    .join('');
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
 // ---------- small pieces ----------
 
@@ -258,7 +139,7 @@ export function Sparkline({
 }
 
 const revenueConfig = {
-  revenue: { label: 'Revenue', color: 'var(--chart-1)' }
+  revenue: { label: 'Omzet', color: 'var(--chart-1)' }
 } satisfies ChartConfig;
 
 export function RangeToggle({
@@ -279,25 +160,25 @@ export function RangeToggle({
       onValueChange={(next) => next[0] && onChange(next[0] as Range)}
       className={className}
     >
-      <ToggleGroupItem value='7d'>7D</ToggleGroupItem>
-      <ToggleGroupItem value='30d'>30D</ToggleGroupItem>
-      <ToggleGroupItem value='12m'>12M</ToggleGroupItem>
+      <ToggleGroupItem value='7d'>7 hari</ToggleGroupItem>
+      <ToggleGroupItem value='30d'>30 hari</ToggleGroupItem>
+      <ToggleGroupItem value='12m'>12 bulan</ToggleGroupItem>
     </ToggleGroup>
   );
 }
 
 export function RevenueChart({
-  range,
+  data,
   className,
   axis = true
 }: {
-  range: Range;
+  data: Dashboard['omzet'][Range]['data'];
   className?: string;
   axis?: boolean;
 }) {
   return (
     <ChartContainer config={revenueConfig} className={cn('aspect-auto w-full', className)}>
-      <AreaChart data={revenueByRange[range]} margin={{ top: 8, right: 4, bottom: 0, left: 4 }}>
+      <AreaChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 4 }}>
         <defs>
           <linearGradient id='lab-revenue' x1='0' y1='0' x2='0' y2='1'>
             <stop offset='0%' stopColor='var(--color-revenue)' stopOpacity={0.4} />
@@ -323,21 +204,23 @@ export function RevenueChart({
 
 /** Revenue headline + range toggle + chart, sharing one range state. */
 export function RevenuePanel({
+  data,
   chartClassName,
   size = 'default',
   axis = true
 }: {
+  data: Dashboard['omzet'];
   chartClassName?: string;
   size?: 'default' | 'hero';
   axis?: boolean;
 }) {
   const [range, setRange] = useState<Range>('12m');
-  const total = rangeTotals[range];
+  const { total, delta, data: points } = data[range];
   return (
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='flex flex-col gap-1'>
-          <span className='text-muted-foreground text-sm'>Total revenue</span>
+          <span className='text-muted-foreground text-sm'>Omzet</span>
           <div className='flex flex-wrap items-center gap-2'>
             <span
               className={cn(
@@ -345,14 +228,14 @@ export function RevenuePanel({
                 size === 'hero' ? 'text-4xl md:text-5xl' : 'text-3xl'
               )}
             >
-              {total.value}
+              {formatRupiah(total)}
             </span>
-            <Delta value={total.delta} />
+            {delta !== null && <Delta value={delta} />}
           </div>
         </div>
         <RangeToggle value={range} onChange={setRange} />
       </div>
-      <RevenueChart range={range} className={chartClassName} axis={axis} />
+      <RevenueChart data={points} className={chartClassName} axis={axis} />
     </div>
   );
 }
@@ -361,7 +244,7 @@ export function GoalRing({ value, className }: { value: number; className?: stri
   return (
     <div className={cn('relative mx-auto aspect-square w-full max-w-40', className)}>
       <ChartContainer
-        config={{ goal: { label: 'Goal', color: 'var(--chart-1)' } }}
+        config={{ goal: { label: 'Dibayar', color: 'var(--chart-1)' } }}
         className='aspect-square w-full'
       >
         <RadialBarChart
@@ -377,16 +260,16 @@ export function GoalRing({ value, className }: { value: number; className?: stri
       </ChartContainer>
       <div className='absolute inset-0 flex flex-col items-center justify-center'>
         <span className='text-2xl font-semibold tabular-nums'>{value}%</span>
-        <span className='text-muted-foreground text-xs'>of target</span>
+        <span className='text-muted-foreground text-xs'>dibayar</span>
       </div>
     </div>
   );
 }
 
 export function ChannelBars({
-  data = channels
+  data
 }: {
-  data?: { name: string; value: number; visitors: string }[];
+  data: { name: string; value: number; visitors: string }[];
 }) {
   const max = Math.max(1, ...data.map((c) => c.value));
   return (
@@ -411,18 +294,28 @@ export function ChannelBars({
   );
 }
 
-export function DeviceDonut({ className }: { className?: string }) {
-  const total = devices.reduce((sum, d) => sum + d.visitors, 0);
+const Kosong = () => <p className='text-muted-foreground text-sm'>Belum ada data.</p>;
+
+export function StatusDonut({
+  data,
+  className
+}: {
+  data: Dashboard['status'];
+  className?: string;
+}) {
+  const total = data.reduce((sum, d) => sum + d.jumlah, 0);
   return (
     <div className='flex flex-col gap-4'>
       <div className={cn('relative mx-auto aspect-square w-full max-w-44', className)}>
-        <ChartContainer config={deviceConfig} className='aspect-square w-full'>
+        <ChartContainer config={statusConfig} className='aspect-square w-full'>
           <PieChart>
-            <ChartTooltip content={<ChartTooltipContent nameKey='device' hideLabel />} />
+            <ChartTooltip content={<ChartTooltipContent nameKey='status' hideLabel />} />
             <Pie
-              data={devices}
-              dataKey='visitors'
-              nameKey='device'
+              data={data
+                .filter((d) => d.jumlah > 0)
+                .map((d) => ({ ...d, fill: `var(--color-${d.status})` }))}
+              dataKey='jumlah'
+              nameKey='status'
               innerRadius='68%'
               outerRadius='100%'
               paddingAngle={3}
@@ -432,23 +325,21 @@ export function DeviceDonut({ className }: { className?: string }) {
           </PieChart>
         </ChartContainer>
         <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center'>
-          <span className='text-xl font-semibold tabular-nums'>{(total / 1000).toFixed(1)}k</span>
-          <span className='text-muted-foreground text-xs'>visitors</span>
+          <span className='text-xl font-semibold tabular-nums'>{total}</span>
+          <span className='text-muted-foreground text-xs'>aktif</span>
         </div>
       </div>
-      <ul className='grid grid-cols-3 gap-2 text-xs'>
-        {devices.map((d) => (
-          <li key={d.device} className='flex flex-col items-center gap-0.5'>
+      <ul className='grid grid-cols-4 gap-2 text-xs'>
+        {data.map((d) => (
+          <li key={d.status} className='flex flex-col items-center gap-0.5'>
             <span className='flex items-center gap-1.5 capitalize'>
               <span
                 className='size-2 rounded-full'
-                style={{ background: deviceConfig[d.device as 'desktop'].color }}
+                style={{ background: statusConfig[d.status].color }}
               />
-              {d.device}
+              {d.status}
             </span>
-            <span className='text-muted-foreground tabular-nums'>
-              {Math.round((d.visitors / total) * 100)}%
-            </span>
+            <span className='text-muted-foreground tabular-nums'>{d.jumlah}</span>
           </li>
         ))}
       </ul>
@@ -456,63 +347,78 @@ export function DeviceDonut({ className }: { className?: string }) {
   );
 }
 
-export function WeeklyBars({ className }: { className?: string }) {
+export function WeeklyBars({
+  data,
+  className
+}: {
+  data: Dashboard['mingguan'];
+  className?: string;
+}) {
   return (
     <ChartContainer config={weeklyConfig} className={cn('aspect-auto w-full', className)}>
-      <BarChart data={weekly} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+      <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
         <CartesianGrid vertical={false} strokeDasharray='3 3' />
         <XAxis dataKey='day' tickLine={false} axisLine={false} tickMargin={8} />
         <ChartTooltip cursor={false} content={<ChartTooltipContent indicator='dashed' />} />
-        <Bar dataKey='returning' stackId='a' fill='var(--color-returning)' radius={[0, 0, 4, 4]} />
-        <Bar dataKey='new' stackId='a' fill='var(--color-new)' radius={[4, 4, 0, 0]} />
+        <Bar dataKey='custom' stackId='a' fill='var(--color-custom)' radius={[0, 0, 4, 4]} />
+        <Bar dataKey='katalog' stackId='a' fill='var(--color-katalog)' radius={[4, 4, 0, 0]} />
       </BarChart>
     </ChartContainer>
   );
 }
 
-export function SalesList({ limit = sales.length }: { limit?: number }) {
+export function SalesList({ data }: { data: Dashboard['terbaru'] }) {
+  if (!data.length) return <Kosong />;
   return (
     <ul className='flex flex-col gap-4'>
-      {sales.slice(0, limit).map((s) => (
-        <li key={s.email} className='flex items-center gap-3'>
+      {data.map((s) => (
+        <li key={s.id} className='flex items-center gap-3'>
           <Avatar className='size-9'>
-            <AvatarFallback className='text-xs'>{initials(s.name)}</AvatarFallback>
+            <AvatarFallback className='text-xs'>{initials(s.pembeli)}</AvatarFallback>
           </Avatar>
           <div className='flex min-w-0 flex-1 flex-col'>
-            <span className='truncate text-sm font-medium'>{s.name}</span>
-            <span className='text-muted-foreground truncate text-xs'>{s.email}</span>
+            <span className='truncate text-sm font-medium'>{s.pembeli}</span>
+            <span className='text-muted-foreground truncate text-xs capitalize'>
+              #{s.id} · {s.status}
+            </span>
           </div>
-          <span className='text-sm font-medium tabular-nums'>{s.amount}</span>
+          <span className='text-sm font-medium tabular-nums'>{formatRupiah(s.nilai)}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-export function ActivityFeed() {
+export function StokProduk({ data }: { data: { nama: string; stok: number }[] }) {
+  if (!data.length) return <Kosong />;
   return (
     <ul className='flex flex-col gap-3.5'>
-      {activity.map((a) => (
-        <li key={a.text} className='flex items-center gap-3'>
-          <IconChip icon={a.icon} className='bg-muted text-foreground size-7' />
-          <span className='min-w-0 flex-1 truncate text-sm'>{a.text}</span>
-          <span className='text-muted-foreground shrink-0 text-xs'>{a.time}</span>
+      {data.map((b) => (
+        <li key={b.nama} className='flex items-center gap-3'>
+          <IconChip icon={Icons.product} className='bg-muted text-foreground size-7' />
+          <span className='min-w-0 flex-1 truncate text-sm'>{b.nama}</span>
+          <span className='text-muted-foreground shrink-0 text-xs'>
+            {b.stok > 0 ? `sisa ${b.stok.toLocaleString('id-ID')}` : 'habis'}
+          </span>
         </li>
       ))}
     </ul>
   );
 }
 
-export function TopProducts() {
+export function TopProducts({ data }: { data: Dashboard['terlaris'] }) {
+  if (!data.length) return <Kosong />;
   return (
     <ul className='flex flex-col gap-3'>
-      {topProducts.map((p, i) => (
+      {data.map((p, i) => (
         <li key={p.name} className='flex items-center gap-3'>
           <span className='text-muted-foreground w-4 text-xs tabular-nums'>{i + 1}</span>
           <div className='flex min-w-0 flex-1 flex-col gap-1.5'>
             <div className='flex items-center justify-between gap-2 text-sm'>
               <span className='truncate'>{p.name}</span>
-              <span className='text-muted-foreground tabular-nums'>{p.sold.toLocaleString()}</span>
+              <span className='text-muted-foreground tabular-nums'>
+                {p.sold.toLocaleString('id-ID')}
+              </span>
             </div>
             <div className='bg-muted h-1.5 overflow-hidden rounded-full'>
               <div className='bg-chart-2 h-full rounded-full' style={{ width: `${p.share}%` }} />

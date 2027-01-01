@@ -51,16 +51,17 @@ Jawab dalam Bahasa Indonesia.
 Per 1 Januari 2027.
 
 Sudah jalan:
+- Dashboard (`/dashboard/overview`, `src/features/overview/`) memakai data asli; kas dan laba hanya untuk pemilik.
+- Kosongkan database di Pengaturan > Account, khusus pemilik. Sandinya disimpan sebagai hash di database.
 - Login Supabase (`/login`, sesi dijaga di `src/proxy.ts`), tanpa daftar publik.
 - Karyawan (`/dashboard/users`, tabel `profil`), khusus pemilik.
 - Pesanan (`/dashboard/pesanan`, `src/features/orders/`), untuk semua kategori produk. Sisa bayar dihitung sebagai piutang di Keuangan.
 - Produk (`/dashboard/product`, `src/features/products/`): data dari tabel `motif`, dengan kategori, foto (bucket `produk`), dan halaman detail.
-- Produksi dan Bahan (`src/features/erp/`) ada di menu. Bahan dihitung per kategori produk. Stok produk bertambah lewat produksi dan berkurang saat pesanan `dikirim`.
-- Keuangan, khusus pemilik: ringkasan, transaksi, aset & utang, laporan & tutup buku (`src/features/keuangan/`).
+- Produksi (`src/features/erp/`) ada di menu. Fitur Bahan sudah dihapus atas permintaan pemilik; tabel `bahan` dan `bahan_harga` masih ada di database. Stok produk bertambah lewat produksi dan berkurang saat pesanan `dikirim`.
+- Keuangan, khusus pemilik: ringkasan, pemasukan, pengeluaran (toko, metode bayar, catatan, foto nota di bucket privat `nota`), aset & utang, laporan & tutup buku (`src/features/keuangan/`). Pemasukan dan pengeluaran sama-sama di tabel `biaya`.
 - Halaman motif, biaya, laporan sudah ada (`src/features/erp/`), tetapi disembunyikan dari menu; menunya di `src/config/nav-config.erp.ts`.
 - Logo, ikon PWA, tema `pangkalan-jaya`.
 
 Catatan:
-- Halaman overview masih data contoh dari template.
 - Skema awal database hanya ada di project Supabase `pangkalan-jaya-db`; perubahan sejak 31 Desember 2026 ada di `supabase/migrations/` dan dijalankan manual di SQL Editor. Selain tabel di atas ada `aset`, `tutup_buku`, dan `kategori`.
 - Remote `origin` = `yokijatip/pangkalan-jaya`; `upstream` = template Kiranism (jangan push ke sana).

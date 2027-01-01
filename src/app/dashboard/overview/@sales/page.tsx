@@ -1,7 +1,7 @@
-import { delay } from '@/constants/mock-api';
+import { getDashboard } from '@/features/overview/api/data';
 import { RecentSales } from '@/features/overview/components/recent-sales';
 
 export default async function Sales() {
-  await delay(3000);
-  return <RecentSales />;
+  const { terbaru, pesanan } = await getDashboard();
+  return <RecentSales data={terbaru} bulanIni={pesanan.value} />;
 }

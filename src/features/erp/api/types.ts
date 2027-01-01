@@ -33,14 +33,6 @@ const item = z
 export const createSchemas = {
   motif: z.object({ nama: teks, harga: bulat, stok: bulat }),
   kategori: z.object({ nama: teks }),
-  bahan: z.object({
-    nama: teks,
-    kategori_id: pilihId,
-    satuan: teks,
-    stok: angka,
-    pakai_per_lembar: angka,
-    harga_per_satuan: angka
-  }),
   produksi: z.object({ motif_id: pilihId, jumlah: bulat.positive('Minimal 1') }),
   pesanan: z.object({
     pembeli: teks,
@@ -57,7 +49,6 @@ export const createSchemas = {
 
 export const updateSchemas = {
   motif: createSchemas.motif,
-  bahan: createSchemas.bahan,
   pesanan: z.object({ status: z.enum(STATUS), dibayar: bulat }),
   biaya: createSchemas.biaya
 };
@@ -75,23 +66,11 @@ export interface Kategori {
   id: number;
   nama: string;
 }
-export interface Bahan {
-  id: number;
-  nama: string;
-  /** Material is only used up by products of this category. */
-  kategori_id: number | null;
-  kategori: { nama: string } | null;
-  satuan: string;
-  stok: number;
-  pakai_per_lembar: number;
-  /** null for karyawan: RLS hides bahan_harga */
-  harga_per_satuan: number | null;
-}
 export interface Produksi {
   id: number;
   jumlah: number;
   dibuat_pada: string;
-  motif: { nama: string };
+  motif: Pick<Motif, 'nama' | 'kategori'>;
 }
 export interface Pesanan {
   id: number;
@@ -118,7 +97,6 @@ export interface Biaya {
 export interface Rows {
   motif: Motif;
   kategori: Kategori;
-  bahan: Bahan;
   produksi: Produksi;
   pesanan: Pesanan;
   biaya: Biaya;

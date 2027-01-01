@@ -12,14 +12,14 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { transaksiMutations, transaksiQueries } from '../api/queries';
-import type { Buku, Transaksi } from '../api/types';
+import type { BarisTransaksi, Buku } from '../api/types';
 import { Icons } from '@/components/icons';
 import { useState } from 'react';
 import { TransaksiFormSheet } from './transaksi-form-sheet';
 
 interface CellActionProps {
   buku: Buku;
-  data: Transaksi;
+  data: BarisTransaksi;
 }
 
 export function CellAction({ buku, data }: CellActionProps) {

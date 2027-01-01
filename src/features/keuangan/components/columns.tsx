@@ -3,12 +3,67 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { formatDate, formatRupiah } from '@/lib/format';
-import { BUKU, type Buku, type Transaksi } from '../api/types';
+import { BUKU, type BarisTransaksi, type Buku } from '../api/types';
 import { CellAction } from './cell-action';
 
-export const columnsFor = (buku: Buku): ColumnDef<DataTableFeatures, Transaksi>[] => [
+type Kolom = ColumnDef<DataTableFeatures, BarisTransaksi>;
+
+const kolomJenis: Kolom = {
+  id: 'jenis',
+  accessorKey: 'jenis',
+  enableSorting: false,
+  header: ({ column }) => <DataTableColumnHeader column={column} label='Jenis' />,
+  cell: ({ row }) => (
+    <Badge variant={row.original.jenis === BUKU.aset.jenis[0].value ? 'default' : 'secondary'}>
+      {BUKU.aset.jenis.find((j) => j.value === row.original.jenis)?.label}
+    </Badge>
+  ),
+  enableColumnFilter: true,
+  meta: {
+    label: 'Jenis',
+    variant: 'multiSelect' as const,
+    options: BUKU.aset.jenis
+  }
+};
+
+const kolomRincian = (buku: Buku): Kolom[] => [
+  {
+    accessorKey: 'pihak',
+    enableSorting: false,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} label={BUKU[buku].pihak ?? ''} />
+    ),
+    cell: ({ row }) => (
+      <div className='flex flex-col'>
+        <span>{row.original.pihak || '-'}</span>
+        <span className='text-muted-foreground text-xs'>{row.original.metode}</span>
+      </div>
+    )
+  },
+  {
+    accessorKey: 'nota',
+    enableSorting: false,
+    header: ({ column }) => <DataTableColumnHeader column={column} label='Nota' />,
+    cell: ({ row }) =>
+      row.original.nota ? (
+        <a
+          href={`/api/keuangan/nota/${row.original.nota}`}
+          target='_blank'
+          rel='noreferrer'
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        >
+          <Icons.media /> Lihat
+        </a>
+      ) : (
+        '-'
+      )
+  }
+];
+
+export const columnsFor = (buku: Buku): Kolom[] => [
   {
     accessorKey: 'tanggal',
     header: ({ column }) => <DataTableColumnHeader column={column} label='Tanggal' />,
@@ -32,23 +87,7 @@ export const columnsFor = (buku: Buku): ColumnDef<DataTableFeatures, Transaksi>[
     },
     enableColumnFilter: true
   },
-  {
-    id: 'jenis',
-    accessorKey: 'jenis',
-    enableSorting: false,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Jenis' />,
-    cell: ({ row }) => (
-      <Badge variant={row.original.jenis === BUKU[buku].jenis[0].value ? 'default' : 'secondary'}>
-        {BUKU[buku].jenis.find((j) => j.value === row.original.jenis)?.label}
-      </Badge>
-    ),
-    enableColumnFilter: true,
-    meta: {
-      label: 'Jenis',
-      variant: 'multiSelect' as const,
-      options: BUKU[buku].jenis
-    }
-  },
+  ...(buku === 'aset' ? [kolomJenis] : kolomRincian(buku)),
   {
     accessorKey: 'jumlah',
     header: ({ column }) => <DataTableColumnHeader column={column} label='Jumlah' />,

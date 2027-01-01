@@ -21,7 +21,9 @@ export interface FieldConfig {
   name: string;
   label: string;
   type: 'text' | 'number' | 'date' | 'select';
-  options?: { value: string; label: string }[];
+  options?: { value: string; label: string; group?: string }[];
+  /** Name of an earlier select: only options whose `group` equals its value are offered. */
+  dependsOn?: string;
 }
 
 type Values = Record<string, unknown>;
@@ -95,10 +97,29 @@ function RecordForm({
     >
       <FieldGroup>
         {fields.map((f) => (
-          <form.AppField key={f.name} name={f.name}>
+          <form.AppField
+            key={f.name}
+            name={f.name}
+            listeners={{
+              // the old choice may not belong to the new group
+              onChange: () => {
+                for (const d of fields) {
+                  if (d.dependsOn === f.name) form.setFieldValue(d.name, '');
+                }
+              }
+            }}
+          >
             {(field) =>
               f.type === 'select' ? (
-                <field.SelectField label={f.label} options={f.options ?? []} placeholder='Pilih' />
+                <form.Subscribe selector={(state) => f.dependsOn && state.values[f.dependsOn]}>
+                  {(group) => (
+                    <field.SelectField
+                      label={f.label}
+                      options={(f.options ?? []).filter((o) => !f.dependsOn || o.group === group)}
+                      placeholder={f.dependsOn && !group ? `Pilih ${f.dependsOn} dulu` : 'Pilih'}
+                    />
+                  )}
+                </form.Subscribe>
               ) : (
                 <field.TextField label={f.label} type={f.type} />
               )

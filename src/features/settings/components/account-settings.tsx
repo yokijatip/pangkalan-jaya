@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useRole } from '@/features/erp/role';
 import { useAppForm } from '@/lib/form';
 import {
   DATE_FORMATS,
@@ -26,6 +27,7 @@ import {
   defaultProfile,
   saveSettings
 } from '../utils/settings-data';
+import { FlushDatabaseDialog } from './flush-database-dialog';
 import { SettingsFormActions } from './settings-form-actions';
 import { SettingsSection } from './settings-section';
 
@@ -96,6 +98,8 @@ export function AccountSettings() {
 }
 
 function DangerZone() {
+  const owner = useRole() === 'pemilik';
+
   return (
     <section className='border-destructive/30 flex flex-col gap-4 rounded-xl border p-4 sm:p-6'>
       <div className='flex flex-col gap-1'>
@@ -112,6 +116,7 @@ function DangerZone() {
           Export data
         </Button>
         <DeleteAccountDialog />
+        {owner && <FlushDatabaseDialog />}
       </div>
     </section>
   );

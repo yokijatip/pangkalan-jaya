@@ -156,13 +156,16 @@ export function RingkasanView({ data, terbaru }: { data: Ringkasan; terbaru: Tra
           <CardTitle>Transaksi terbaru</CardTitle>
           <CardDescription>5 terakhir</CardDescription>
           <CardAction>
-            <Link
-              href='/dashboard/keuangan/transaksi'
-              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-            >
-              Semua
-              <Icons.arrowRight />
-            </Link>
+            {['Pemasukan', 'Pengeluaran'].map((judul) => (
+              <Link
+                key={judul}
+                href={`/dashboard/keuangan/${judul.toLowerCase()}`}
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+              >
+                {judul}
+                <Icons.arrowRight />
+              </Link>
+            ))}
           </CardAction>
         </CardHeader>
         <CardContent>

@@ -3,7 +3,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { erpQueries } from '../api/queries';
-import { createSchemas, type Kategori } from '../api/types';
+import { createSchemas, type Motif } from '../api/types';
 import { useRole } from '../role';
 import { DataList } from './data-list';
 import { DeleteButton } from './delete-button';
@@ -48,78 +48,7 @@ export function MotifView() {
   );
 }
 
-const bahanFields = (kategori: Kategori[]): FieldConfig[] => [
-  { name: 'nama', label: 'Nama bahan', type: 'text' },
-  {
-    name: 'kategori_id',
-    label: 'Dipakai untuk kategori',
-    type: 'select',
-    options: kategori.map((k) => ({ value: String(k.id), label: k.nama }))
-  },
-  { name: 'satuan', label: 'Satuan (mis. gram, meter)', type: 'text' },
-  { name: 'stok', label: 'Stok', type: 'number' },
-  { name: 'pakai_per_lembar', label: 'Pemakaian per satu produk', type: 'number' },
-  { name: 'harga_per_satuan', label: 'Harga beli per satuan (Rp)', type: 'number' }
-];
-
-export function BahanView() {
-  const owner = useRole() === 'pemilik';
-  const { data } = useSuspenseQuery(erpQueries.list('bahan'));
-  const { data: kategori } = useSuspenseQuery(erpQueries.list('kategori'));
-  const form = {
-    resource: 'bahan',
-    fields: bahanFields(kategori),
-    schema: createSchemas.bahan
-  } as const;
-
-  return (
-    <div className='flex flex-col items-end gap-4'>
-      {owner && (
-        <RecordDialog
-          {...form}
-          title='Tambah bahan'
-          defaultValues={{ nama: '', kategori_id: '', satuan: '' }}
-        />
-      )}
-      <div className='w-full'>
-        <DataList
-          head={[
-            'Bahan',
-            'Kategori',
-            'Stok',
-            'Pakai per produk',
-            ...(owner ? ['Harga beli', ''] : [])
-          ]}
-          rows={data.map(({ id, ...b }) => [
-            b.nama,
-            b.kategori?.nama ?? '-',
-            `${b.stok} ${b.satuan}`,
-            `${b.pakai_per_lembar} ${b.satuan}`,
-            ...(owner
-              ? [
-                  b.harga_per_satuan === null ? '-' : formatRupiah(b.harga_per_satuan),
-                  actions(
-                    <RecordDialog
-                      key='u'
-                      {...form}
-                      id={id}
-                      title='Ubah bahan'
-                      defaultValues={{
-                        ...b,
-                        kategori_id: String(b.kategori_id ?? ''),
-                        harga_per_satuan: b.harga_per_satuan ?? undefined
-                      }}
-                    />,
-                    <DeleteButton key='d' resource='bahan' id={id} name={b.nama} />
-                  )
-                ]
-              : [])
-          ])}
-        />
-      </div>
-    </div>
-  );
-}
+const namaKategori = (m: Pick<Motif, 'kategori'>) => m.kategori?.nama ?? 'Tanpa kategori';
 
 export function ProduksiView() {
   const { data } = useSuspenseQuery(erpQueries.list('produksi'));
@@ -131,21 +60,38 @@ export function ProduksiView() {
         resource='produksi'
         title='Catat produksi'
         schema={createSchemas.produksi}
-        defaultValues={{ motif_id: '' }}
+        defaultValues={{ kategori: '', motif_id: '' }}
         fields={[
           {
+            name: 'kategori',
+            label: 'Kategori',
+            type: 'select',
+            // only categories that have a product to record
+            options: [...new Set(motif.map(namaKategori))]
+              .toSorted((a, b) => a.localeCompare(b, 'id'))
+              .map((nama) => ({ value: nama, label: nama }))
+          },
+          {
             name: 'motif_id',
+            dependsOn: 'kategori',
             label: 'Produk',
             type: 'select',
-            options: motif.map((m) => ({ value: String(m.id), label: m.nama }))
+            options: motif
+              .map((m) => ({ value: String(m.id), label: m.nama, group: namaKategori(m) }))
+              .toSorted((a, b) => a.label.localeCompare(b.label, 'id'))
           },
           { name: 'jumlah', label: 'Jumlah', type: 'number' }
         ]}
       />
       <div className='w-full'>
         <DataList
-          head={['Tanggal', 'Produk', 'Jumlah']}
-          rows={data.map((p) => [formatDate(p.dibuat_pada), p.motif.nama, p.jumlah])}
+          head={['Tanggal', 'Kategori', 'Produk', 'Jumlah']}
+          rows={data.map((p) => [
+            formatDate(p.dibuat_pada),
+            namaKategori(p.motif),
+            p.motif.nama,
+            p.jumlah
+          ])}
         />
       </div>
     </div>

@@ -9,7 +9,7 @@ export const metadata = { title: 'Keuangan' };
 
 export default async function Page() {
   if ((await getRole()) !== 'pemilik') notFound();
-  const [transaksi, aset] = await Promise.all([getSemua('transaksi'), getAset()]);
+  const [transaksi, aset] = await Promise.all([getSemua('biaya'), getAset()]);
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
 
   return (

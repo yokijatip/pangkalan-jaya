@@ -1,9 +1,9 @@
 import { deleteTransaksi, updateTransaksi } from '@/features/keuangan/api/data';
-import type { Buku } from '@/features/keuangan/api/types';
+import { bukuSchema } from '@/features/keuangan/schemas/transaksi';
 import { NextRequest, NextResponse } from 'next/server';
 
-const bukuDari = (request: NextRequest): Buku =>
-  request.nextUrl.searchParams.get('buku') === 'aset' ? 'aset' : 'transaksi';
+const bukuDari = (request: NextRequest) =>
+  bukuSchema.parse(request.nextUrl.searchParams.get('buku'));
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -23,5 +23,5 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
 export async function DELETE(request: NextRequest, { params }: Params) {
   const { id } = await params;
-  return respond(() => deleteTransaksi(bukuDari(request), Number(id)));
+  return respond(async () => deleteTransaksi(bukuDari(request), Number(id)));
 }

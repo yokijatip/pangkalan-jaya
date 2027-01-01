@@ -56,7 +56,7 @@ export default async function Page({
   const now = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 7);
   const bulan = query && /^\d{4}-(0[1-9]|1[0-2])$/.test(query) ? query : now;
   const [transaksi, aset, riwayat] = await Promise.all([
-    getSemua('transaksi'),
+    getSemua('biaya'),
     getAset(),
     getTutupBuku()
   ]);

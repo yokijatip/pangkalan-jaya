@@ -1,9 +1,9 @@
 import { createTransaksi, getTransaksi } from '@/features/keuangan/api/data';
-import type { Buku } from '@/features/keuangan/api/types';
+import { bukuSchema } from '@/features/keuangan/schemas/transaksi';
 import { NextRequest, NextResponse } from 'next/server';
 
-const bukuDari = (request: NextRequest): Buku =>
-  request.nextUrl.searchParams.get('buku') === 'aset' ? 'aset' : 'transaksi';
+const bukuDari = (request: NextRequest) =>
+  bukuSchema.parse(request.nextUrl.searchParams.get('buku'));
 
 const fail = (error: unknown) =>
   NextResponse.json({ message: (error as Error).message }, { status: 400 });

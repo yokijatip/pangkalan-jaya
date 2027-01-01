@@ -2,18 +2,19 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { DeviceDonut } from './widgets';
+import type { Dashboard } from '../dashboard';
+import { StatusDonut } from './widgets';
 
-/** Sessions by device as a donut chart with a legend. */
-export function PieGraph() {
+/** Open orders by status as a donut chart with a legend. */
+export function PieGraph({ data }: { data: Dashboard['status'] }) {
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Devices</CardTitle>
-        <CardDescription>Sessions by device</CardDescription>
+        <CardTitle>Status pesanan</CardTitle>
+        <CardDescription>Belum selesai</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 flex-col justify-center'>
-        <DeviceDonut className='max-w-36' />
+        <StatusDonut data={data} className='max-w-36' />
       </CardContent>
     </Card>
   );

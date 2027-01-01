@@ -18,8 +18,8 @@ import {
 } from '@/components/ui/sheet';
 import { useAppForm } from '@/lib/form';
 import { transaksiMutations, transaksiQueries } from '../api/queries';
-import { BUKU, type Buku, type Transaksi, type TransaksiPayload } from '../api/types';
-import { transaksiSchema } from '../schemas/transaksi';
+import { BUKU, METODE, type BarisTransaksi, type Buku, type TransaksiPayload } from '../api/types';
+import { transaksiFormSchema } from '../schemas/transaksi';
 
 export function TransaksiFormSheet({
   buku,
@@ -28,11 +28,12 @@ export function TransaksiFormSheet({
   onOpenChange
 }: {
   buku: Buku;
-  transaksi?: Transaksi;
+  transaksi?: BarisTransaksi;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const isEdit = !!transaksi;
+  const labelPihak = BUKU[buku].pihak;
   const queryClient = useQueryClient();
   // sv-SE formats as YYYY-MM-DD in local time
   const [today] = useState(() => new Date().toLocaleDateString('sv-SE'));
@@ -55,16 +56,21 @@ export function TransaksiFormSheet({
       jenis: transaksi?.jenis ?? BUKU[buku].jenisAwal,
       kategori: transaksi?.kategori ?? '',
       keterangan: transaksi?.keterangan ?? '',
-      jumlah: transaksi?.jumlah
+      jumlah: transaksi?.jumlah,
+      pihak: transaksi?.pihak ?? '',
+      metode: transaksi?.metode ?? '',
+      catatan: transaksi?.catatan ?? '',
+      nota: transaksi?.nota ?? null,
+      image: []
     } as TransaksiPayload,
     validators: {
-      onSubmit: transaksiSchema(buku) as z.ZodType<TransaksiPayload, TransaksiPayload>
+      onSubmit: transaksiFormSchema(buku) as unknown as z.ZodType<unknown, TransaksiPayload>
     },
     onSubmit: async ({ value }) => {
       if (isEdit) {
-        await updateMutation.mutateAsync({ id: transaksi.id, values: value });
+        await updateMutation.mutateAsync({ id: transaksi.id, values: value }).catch(() => {});
       } else {
-        await createMutation.mutateAsync(value);
+        await createMutation.mutateAsync(value).catch(() => {});
       }
     }
   });
@@ -93,12 +99,14 @@ export function TransaksiFormSheet({
                 name='tanggal'
                 children={(field) => <field.TextField label='Tanggal' required type='date' />}
               />
-              <form.AppField
-                name='jenis'
-                children={(field) => (
-                  <field.SelectField label='Jenis' required options={BUKU[buku].jenis} />
-                )}
-              />
+              {BUKU[buku].jenis.length > 1 && (
+                <form.AppField
+                  name='jenis'
+                  children={(field) => (
+                    <field.SelectField label='Jenis' required options={BUKU[buku].jenis} />
+                  )}
+                />
+              )}
               <form.AppField
                 name='kategori'
                 children={(field) => (
@@ -118,6 +126,43 @@ export function TransaksiFormSheet({
                 name='jumlah'
                 children={(field) => <field.TextField label='Jumlah (Rp)' required type='number' />}
               />
+              {labelPihak && (
+                <>
+                  <form.AppField
+                    name='pihak'
+                    children={(field) => <field.TextField label={labelPihak} />}
+                  />
+                  <form.AppField
+                    name='metode'
+                    children={(field) => (
+                      <field.SelectField
+                        label='Metode pembayaran'
+                        options={METODE.map((value) => ({ value, label: value }))}
+                        placeholder='Pilih metode'
+                      />
+                    )}
+                  />
+                  <form.AppField
+                    name='image'
+                    children={(field) => (
+                      <field.FileUploadField
+                        label='Foto nota'
+                        description={
+                          transaksi?.nota
+                            ? 'Kosongkan untuk tetap memakai nota lama. Maksimal 5MB.'
+                            : 'JPG, PNG, atau WebP. Maksimal 5MB.'
+                        }
+                      />
+                    )}
+                  />
+                  <form.AppField
+                    name='catatan'
+                    children={(field) => (
+                      <field.TextareaField label='Catatan' maxLength={500} rows={3} />
+                    )}
+                  />
+                </>
+              )}
             </FieldGroup>
           </form>
         </div>

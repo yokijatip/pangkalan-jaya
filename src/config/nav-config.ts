@@ -71,14 +71,6 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Bahan',
-        url: '/dashboard/bahan',
-        icon: 'palette',
-        shortcut: ['b', 'b'],
-        isActive: false,
-        items: []
-      },
-      {
         title: 'Karyawan',
         url: '/dashboard/users',
         icon: 'teams',
@@ -100,7 +92,8 @@ export const navGroups: NavGroup[] = [
             icon: 'trendingUp',
             shortcut: ['k', 'u']
           },
-          { title: 'Transaksi', url: '/dashboard/keuangan/transaksi', icon: 'post' },
+          { title: 'Pemasukan', url: '/dashboard/keuangan/pemasukan', icon: 'trendingUp' },
+          { title: 'Pengeluaran', url: '/dashboard/keuangan/pengeluaran', icon: 'trendingDown' },
           { title: 'Aset & Utang', url: '/dashboard/keuangan/aset', icon: 'product' },
           { title: 'Laporan & Tutup Buku', url: '/dashboard/keuangan/laporan', icon: 'post' }
         ]

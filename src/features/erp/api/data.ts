@@ -20,9 +20,7 @@ function changed(rows: unknown[] | null) {
 const columns: Record<Resource, string> = {
   motif: 'id, nama, harga, stok, kategori(nama)',
   kategori: 'id, nama',
-  bahan:
-    'id, nama, kategori_id, kategori(nama), satuan, stok, pakai_per_lembar, bahan_harga(harga_per_satuan)',
-  produksi: 'id, jumlah, dibuat_pada, motif(nama)',
+  produksi: 'id, jumlah, dibuat_pada, motif(nama, kategori(nama))',
   pesanan:
     'id, pembeli, sumber, status, dibayar, dibuat_pada, pesanan_item(jumlah, harga, desain_url, kategori(nama), motif(nama, kategori(nama)))',
   biaya: 'id, keterangan, jumlah, tanggal'
@@ -33,17 +31,7 @@ export async function list<R extends Resource>(resource: R): Promise<Rows[R][]> 
   const db = await createClient();
   let query = db.from(resource).select(columns[resource]);
   if (resource === 'biaya') query = query.eq('jenis', 'keluar');
-  const rows = check(await query.order('id', { ascending: false })) as unknown as Values[];
-
-  if (resource !== 'bahan') return rows as unknown as Rows[R][];
-  return rows.map(({ bahan_harga, ...row }) => ({
-    ...row,
-    harga_per_satuan: (bahan_harga as { harga_per_satuan: number } | null)?.harga_per_satuan ?? null
-  })) as unknown as Rows[R][];
-}
-
-async function saveHarga(db: Awaited<ReturnType<typeof createClient>>, id: number, harga: unknown) {
-  check(await db.from('bahan_harga').upsert({ bahan_id: id, harga_per_satuan: harga }));
+  return check(await query.order('id', { ascending: false })) as unknown as Rows[R][];
 }
 
 export async function create(resource: Resource, values: Values) {
@@ -59,10 +47,6 @@ export async function create(resource: Resource, values: Values) {
         p_items: values.items
       })
     );
-  } else if (resource === 'bahan') {
-    const { harga_per_satuan, ...bahan } = values;
-    const row = check(await db.from('bahan').insert(bahan).select('id').single());
-    await saveHarga(db, row!.id, harga_per_satuan);
   } else {
     check(await db.from(resource).insert(values));
   }
@@ -70,9 +54,7 @@ export async function create(resource: Resource, values: Values) {
 
 export async function update(resource: Resource, id: number, values: Values) {
   const db = await createClient();
-  const { harga_per_satuan, ...row } = values;
-  changed(check(await db.from(resource).update(row).eq('id', id).select('id')));
-  if (resource === 'bahan') await saveHarga(db, id, harga_per_satuan);
+  changed(check(await db.from(resource).update(values).eq('id', id).select('id')));
 }
 
 export async function remove(resource: Resource, id: number) {

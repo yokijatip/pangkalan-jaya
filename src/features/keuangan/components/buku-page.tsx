@@ -3,24 +3,32 @@ import { notFound } from 'next/navigation';
 import type { SearchParams } from 'nuqs/server';
 import PageContainer from '@/components/layout/page-container';
 import { getRole } from '@/features/erp/server';
-import { getTransaksi } from '@/features/keuangan/api/data';
-import { transaksiQueries } from '@/features/keuangan/api/queries';
-import { TransaksiFormSheetTrigger } from '@/features/keuangan/components/transaksi-form-sheet';
-import { TransaksiTable } from '@/features/keuangan/components/transaksi-table';
 import { getQueryClient } from '@/lib/query-client';
 import { searchParamsCache } from '@/lib/searchparams';
+import { getTransaksi } from '../api/data';
+import { transaksiQueries } from '../api/queries';
+import { BUKU, type Buku } from '../api/types';
+import { TransaksiFormSheetTrigger } from './transaksi-form-sheet';
+import { TransaksiTable } from './transaksi-table';
 
-export const metadata = { title: 'Transaksi' };
-
-export default async function TransaksiPage(props: { searchParams: Promise<SearchParams> }) {
+/** The pemasukan, pengeluaran and aset pages: one table each, owner only. */
+export async function BukuPage({
+  buku,
+  deskripsi,
+  searchParams
+}: {
+  buku: Buku;
+  deskripsi: string;
+  searchParams: Promise<SearchParams>;
+}) {
   if ((await getRole()) !== 'pemilik') notFound();
-  searchParamsCache.parse(await props.searchParams);
+  searchParamsCache.parse(await searchParams);
 
   const search = searchParamsCache.get('name');
   const jenis = searchParamsCache.get('jenis');
   const sort = searchParamsCache.get('sort');
   const filters = {
-    buku: 'transaksi' as const,
+    buku,
     page: searchParamsCache.get('page'),
     limit: searchParamsCache.get('perPage'),
     ...(search && { search }),
@@ -35,12 +43,12 @@ export default async function TransaksiPage(props: { searchParams: Promise<Searc
 
   return (
     <PageContainer
-      pageTitle='Transaksi'
-      pageDescription='Uang masuk dan keluar.'
-      pageHeaderAction={<TransaksiFormSheetTrigger buku='transaksi' />}
+      pageTitle={BUKU[buku].judul}
+      pageDescription={deskripsi}
+      pageHeaderAction={<TransaksiFormSheetTrigger buku={buku} />}
     >
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <TransaksiTable buku='transaksi' />
+        <TransaksiTable buku={buku} />
       </HydrationBoundary>
     </PageContainer>
   );

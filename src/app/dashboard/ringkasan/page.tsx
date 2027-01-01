@@ -9,7 +9,7 @@ import { formatRupiah } from '@/lib/format';
 export const metadata = { title: 'Ringkasan' };
 
 export default async function Page() {
-  const [orders, bahan] = await Promise.all([list('pesanan'), list('bahan')]);
+  const orders = await list('pesanan');
   const open = orders.filter((o) => o.status !== 'selesai');
 
   return (
@@ -36,15 +36,6 @@ export default async function Page() {
             rows={open
               .slice(0, 10)
               .map((o) => [o.id, o.pembeli, o.status, formatRupiah(total(o) - o.dibayar)])}
-          />
-        </section>
-        <section className='flex flex-col gap-2'>
-          <Link href='/dashboard/bahan' className='font-medium underline'>
-            Stok bahan
-          </Link>
-          <DataList
-            head={['Bahan', 'Stok']}
-            rows={bahan.map((b) => [b.nama, `${b.stok} ${b.satuan}`])}
           />
         </section>
       </div>

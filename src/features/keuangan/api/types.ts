@@ -10,44 +10,30 @@ export const BUKAN_USAHA = [
   'Prive'
 ];
 
-/** Categories that only make sense in one direction; the rest work both ways. */
-export const ARAH: Record<string, string> = {
-  'Modal awal': 'masuk',
-  'Tambahan modal': 'masuk',
-  Pinjaman: 'masuk',
-  Penjualan: 'masuk',
-  'Modal bahan': 'keluar',
-  Gaji: 'keluar',
-  Operasional: 'keluar',
-  'Beli aset': 'keluar',
-  'Bayar utang': 'keluar',
-  Prive: 'keluar'
-};
+export const METODE = ['Tunai', 'Transfer bank', 'QRIS', 'Lainnya'];
 
-/** The two ledgers share one shape, table UI and API; only this differs. */
+/** The three pages share one table UI, form and API; only this differs. */
 export const BUKU = {
-  transaksi: {
+  pemasukan: {
     tabel: 'biaya',
-    judul: 'Transaksi',
-    jenis: [opsi('masuk', 'Pemasukan'), opsi('keluar', 'Pengeluaran')],
+    judul: 'Pemasukan',
+    pihak: 'Diterima dari',
+    jenis: [opsi('masuk', 'Pemasukan')],
+    jenisAwal: 'masuk',
+    kategori: ['Penjualan', 'Modal awal', 'Tambahan modal', 'Pinjaman', 'Lainnya']
+  },
+  pengeluaran: {
+    tabel: 'biaya',
+    judul: 'Pengeluaran',
+    pihak: 'Beli di / dibayar ke',
+    jenis: [opsi('keluar', 'Pengeluaran')],
     jenisAwal: 'keluar',
-    kategori: [
-      'Penjualan',
-      'Modal awal',
-      'Tambahan modal',
-      'Pinjaman',
-      'Modal bahan',
-      'Gaji',
-      'Operasional',
-      'Beli aset',
-      'Bayar utang',
-      'Prive',
-      'Lainnya'
-    ]
+    kategori: ['Modal bahan', 'Gaji', 'Operasional', 'Beli aset', 'Bayar utang', 'Prive', 'Lainnya']
   },
   aset: {
     tabel: 'aset',
     judul: 'Aset & Utang',
+    pihak: null,
     jenis: [opsi('aset', 'Aset'), opsi('hutang', 'Utang'), opsi('piutang', 'Piutang')],
     jenisAwal: 'aset',
     kategori: ['Peralatan', 'Kendaraan', 'Properti', 'Persediaan', 'Pinjaman', 'Lainnya']
@@ -64,7 +50,18 @@ export type Transaksi = {
   jumlah: number;
 };
 
-export type TransaksiPayload = Omit<Transaksi, 'id'>;
+/** What the biaya table keeps on top of that; not loaded for totals. */
+export type Rincian = {
+  pihak: string;
+  metode: string;
+  catatan: string;
+  /** File name in the private `nota` storage bucket. */
+  nota: string | null;
+};
+
+export type BarisTransaksi = Transaksi & Partial<Rincian>;
+
+export type TransaksiPayload = Omit<Transaksi, 'id'> & Rincian & { image: File[] };
 
 export type TransaksiFilters = {
   buku: Buku;
@@ -77,7 +74,7 @@ export type TransaksiFilters = {
 
 export type TransaksiResponse = {
   total: number;
-  transaksi: Transaksi[];
+  transaksi: BarisTransaksi[];
   /** Current month, regardless of the table's filters */
   ringkasan: ReturnType<typeof ringkas>;
 };

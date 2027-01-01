@@ -6,7 +6,7 @@ type Row = Pick<Transaksi, 'tanggal' | 'jenis' | 'kategori' | 'jumlah'>;
 const sum = (rows: Row[]) => rows.reduce((jumlah, r) => jumlah + r.jumlah, 0);
 
 /** Percent change, null when there is nothing to compare with. */
-const delta = (now: number, before: number) =>
+export const delta = (now: number, before: number) =>
   before ? Math.round(((now - before) / before) * 1000) / 10 : null;
 
 const perKategori = (rows: Row[]) => {
