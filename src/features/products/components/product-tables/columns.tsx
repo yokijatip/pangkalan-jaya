@@ -1,77 +1,86 @@
 'use client';
 import { Badge } from '@/components/ui/badge';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
-import type { Product } from '../../api/types';
+import type { Kategori } from '@/features/erp/api/types';
+import { formatRupiah } from '@/lib/format';
+import { fotoUrl, type Product } from '../../api/types';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { Icons } from '@/components/icons';
 import Image from 'next/image';
+import Link from 'next/link';
 import { CellAction } from './cell-action';
-import { CATEGORY_OPTIONS } from './options';
 
-export const columns: ColumnDef<DataTableFeatures, Product>[] = [
+export const columnsFor = (kategori: Kategori[]): ColumnDef<DataTableFeatures, Product>[] => [
   {
-    accessorKey: 'photo_url',
-    header: 'IMAGE',
-    cell: ({ row }) => {
-      return (
-        <div className='relative aspect-square'>
+    accessorKey: 'foto',
+    header: 'FOTO',
+    cell: ({ row }) => (
+      <div className='bg-muted relative flex aspect-square min-w-12 items-center justify-center rounded-lg'>
+        {row.original.foto ? (
           <Image
-            src={row.getValue('photo_url')}
-            alt={row.getValue('name')}
+            src={fotoUrl(row.original.foto)}
+            alt={row.original.nama}
             fill
             sizes='80px'
-            className='rounded-lg'
+            className='rounded-lg object-cover'
           />
-        </div>
-      );
-    }
+        ) : (
+          <Icons.media className='text-muted-foreground size-4' />
+        )}
+      </div>
+    )
   },
   {
     id: 'name',
-    accessorKey: 'name',
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Name' />,
-    cell: ({ cell }) => <div>{cell.getValue<Product['name']>()}</div>,
+    accessorKey: 'nama',
+    header: ({ column }) => <DataTableColumnHeader column={column} label='Nama' />,
+    cell: ({ row }) => (
+      <Link
+        href={`/dashboard/product/${row.original.id}`}
+        className='font-medium underline-offset-4 hover:underline'
+      >
+        {row.original.nama}
+      </Link>
+    ),
     meta: {
-      label: 'Name',
-      placeholder: 'Search products...',
-      variant: 'text',
+      label: 'Nama',
+      placeholder: 'Cari produk...',
+      variant: 'text' as const,
       icon: Icons.text
     },
     enableColumnFilter: true
   },
   {
     id: 'category',
-    accessorKey: 'category',
+    accessorKey: 'kategori_id',
     enableSorting: false,
-    header: ({ column }) => <DataTableColumnHeader column={column} label='Category' />,
-    cell: ({ cell }) => {
-      const status = cell.getValue<Product['category']>();
-      const Icon = status === 'active' ? Icons.circleCheck : Icons.xCircle;
-
-      return (
-        <Badge variant='outline' className='capitalize'>
-          <Icon />
-          {status}
-        </Badge>
-      );
-    },
+    header: ({ column }) => <DataTableColumnHeader column={column} label='Kategori' />,
+    cell: ({ row }) => (
+      <Badge variant='outline'>{row.original.kategori?.nama ?? 'Tanpa kategori'}</Badge>
+    ),
     enableColumnFilter: true,
     meta: {
-      label: 'categories',
-      variant: 'multiSelect',
-      options: CATEGORY_OPTIONS
+      label: 'Kategori',
+      variant: 'multiSelect' as const,
+      options: kategori.map((k) => ({ value: String(k.id), label: k.nama }))
     }
   },
   {
-    accessorKey: 'price',
-    header: 'PRICE'
+    accessorKey: 'harga',
+    header: ({ column }) => <DataTableColumnHeader column={column} label='Harga' />,
+    cell: ({ row }) => <span className='tabular-nums'>{formatRupiah(row.original.harga)}</span>
   },
   {
-    accessorKey: 'description',
-    header: 'DESCRIPTION'
+    accessorKey: 'stok',
+    header: ({ column }) => <DataTableColumnHeader column={column} label='Stok' />,
+    cell: ({ row }) => <span className='tabular-nums'>{row.original.stok}</span>
   },
-
+  {
+    accessorKey: 'deskripsi',
+    header: 'DESKRIPSI',
+    cell: ({ row }) => <div className='max-w-xs truncate'>{row.original.deskripsi || '-'}</div>
+  },
   {
     id: 'actions',
     cell: ({ row }) => <CellAction data={row.original} />

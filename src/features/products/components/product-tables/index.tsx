@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
@@ -14,8 +14,9 @@ import {
   serializeColumnFilter
 } from '@/lib/data-table-parsers';
 import type { ColumnFilterItem } from '@/lib/data-table-types';
+import { erpQueries } from '@/features/erp/api/queries';
 import { productQueries } from '../../api/queries';
-import { columns } from './columns';
+import { columnsFor } from './columns';
 
 /** A filter as its URL text, "Electronics,Books", which is what the server's prefetch reads. */
 const urlValue = (filters: ColumnFilterItem[] | null) =>
@@ -48,6 +49,9 @@ export function ProductTable() {
   const shownKey = useDeferredValue(key);
   const isStale = key !== shownKey;
   const { data } = useSuspenseQuery(productQueries.list(JSON.parse(shownKey) as typeof filters));
+
+  const { data: kategori } = useSuspenseQuery(erpQueries.list('kategori'));
+  const columns = useMemo(() => columnsFor(kategori), [kategori]);
 
   const pageCount = Math.ceil(data.total_products / params.perPage);
 

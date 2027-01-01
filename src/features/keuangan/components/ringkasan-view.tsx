@@ -128,7 +128,7 @@ export function RingkasanView({ data, terbaru }: { data: Ringkasan; terbaru: Tra
         kpi={{
           label: 'Piutang',
           value: formatRupiah(data.piutang),
-          hint: 'belum diterima',
+          hint: 'termasuk sisa bayar pesanan',
           icon: Icons.clock
         }}
       />

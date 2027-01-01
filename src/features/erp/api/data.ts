@@ -7,6 +7,7 @@ type Values = Record<string, unknown>;
 function check<T>({ data, error }: { data: T; error: { code?: string; message: string } | null }) {
   if (!error) return data;
   if (error.code === '23514') throw new Error('Stok tidak cukup atau nilai tidak valid');
+  if (error.code === '23505') throw new Error('Nama sudah dipakai');
   if (error.code === '23503') throw new Error('Data masih dipakai, tidak bisa dihapus');
   throw new Error(error.message);
 }
@@ -17,11 +18,13 @@ function changed(rows: unknown[] | null) {
 }
 
 const columns: Record<Resource, string> = {
-  motif: 'id, nama, harga, stok',
-  bahan: 'id, nama, satuan, stok, pakai_per_lembar, bahan_harga(harga_per_satuan)',
+  motif: 'id, nama, harga, stok, kategori(nama)',
+  kategori: 'id, nama',
+  bahan:
+    'id, nama, kategori_id, kategori(nama), satuan, stok, pakai_per_lembar, bahan_harga(harga_per_satuan)',
   produksi: 'id, jumlah, dibuat_pada, motif(nama)',
   pesanan:
-    'id, pembeli, sumber, status, dibayar, dibuat_pada, pesanan_item(jumlah, harga, desain_url, motif(nama))',
+    'id, pembeli, sumber, status, dibayar, dibuat_pada, pesanan_item(jumlah, harga, desain_url, kategori(nama), motif(nama, kategori(nama)))',
   biaya: 'id, keterangan, jumlah, tanggal'
 };
 

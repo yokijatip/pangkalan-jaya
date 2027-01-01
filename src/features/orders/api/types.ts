@@ -19,6 +19,7 @@ export type OrdersResponse = {
 
 export type OrderItemValues = {
   motif_id: string;
+  kategori_id: string;
   desain_url: string;
   jumlah: number | undefined;
   harga: number | undefined;

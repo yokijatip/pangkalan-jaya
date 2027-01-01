@@ -1,52 +1,51 @@
-// ============================================================
-// Product Data: server-only data access
-// ============================================================
-// This is the ONLY file you modify when connecting to your backend.
-// Route handlers (src/app/api/products/) and the server prefetch call these
-// functions. The browser reaches them through the route handlers (service.ts),
-// so tokens, secrets, and database clients never leave the server.
-// Same split as TanStack's Next.js example (app/api/todos/data.ts).
-//
-// Replace the function bodies below:
-//
-// ORM (Prisma / Drizzle / Supabase)
-//    → return db.query.products.findMany({ ... })
-//
-// External backend (Laravel, Go, etc.) with a token
-//    → const { getToken } = await auth(); // Clerk's server auth(), or read your own token cookie
-//    → const res = await fetch(`${process.env.BACKEND_URL}/products?...`, {
-//        headers: { Authorization: `Bearer ${await getToken()}` }
-//      })
-//    → return res.json()
-//
-// Current: Mock (in-memory fake data for demo/prototyping)
-// ============================================================
-
 import 'server-only';
-import { fakeProducts } from '@/constants/mock-api';
-import type {
-  ProductFilters,
-  ProductsResponse,
-  ProductByIdResponse,
-  ProductMutationPayload
-} from './types';
+import { create, remove, update } from '@/features/erp/api/data';
+import { createClient } from '@/lib/supabase/server';
+import { productSchema } from '../schemas/product';
+import type { Product, ProductFilters, ProductsResponse } from './types';
 
-export async function getProducts(filters: ProductFilters): Promise<ProductsResponse> {
-  return fakeProducts.getProducts(filters);
+const COLUMNS = 'id, nama, harga, stok, deskripsi, foto, kategori_id, kategori(nama)';
+
+const SORTABLE: Record<string, string> = { name: 'nama', harga: 'harga', stok: 'stok' };
+
+export async function getProducts({
+  page = 1,
+  limit = 10,
+  categories,
+  search,
+  sort
+}: ProductFilters): Promise<ProductsResponse> {
+  const db = await createClient();
+  let query = db.from('motif').select(COLUMNS, { count: 'exact' });
+  if (search) query = query.ilike('nama', `%${search}%`);
+  if (categories) query = query.in('kategori_id', categories.split(','));
+  const [by] = sort ? (JSON.parse(sort) as { id: string; desc: boolean }[]) : [];
+  const column = SORTABLE[by?.id ?? ''];
+  if (column) query = query.order(column, { ascending: !by.desc });
+  const { data, count, error } = await query
+    .order('id', { ascending: false })
+    .range((page - 1) * limit, page * limit - 1);
+  if (error) throw new Error(error.message);
+  return { total_products: count ?? 0, products: data as unknown as Product[] };
 }
 
-export async function getProductById(id: number): Promise<ProductByIdResponse> {
-  return fakeProducts.getProductById(id) as Promise<ProductByIdResponse>;
+export async function getProductById(id: number): Promise<Product | null> {
+  if (!Number.isSafeInteger(id)) return null;
+  const db = await createClient();
+  const { data, error } = await db.from('motif').select(COLUMNS).eq('id', id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data as unknown as Product | null;
 }
 
-export async function createProduct(data: ProductMutationPayload) {
-  return fakeProducts.createProduct(data);
+export async function createProduct(payload: unknown) {
+  await create('motif', productSchema.parse(payload));
 }
 
-export async function updateProduct(id: number, data: ProductMutationPayload) {
-  return fakeProducts.updateProduct(id, data);
+// shortcut: a replaced or deleted product leaves its old photo in storage; clean up when it adds up.
+export async function updateProduct(id: number, payload: unknown) {
+  await update('motif', id, productSchema.parse(payload));
 }
 
 export async function deleteProduct(id: number) {
-  return fakeProducts.deleteProduct(id);
+  await remove('motif', id);
 }

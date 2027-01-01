@@ -1,4 +1,6 @@
-import { mutationOptions, queryOptions } from '@tanstack/react-query';
+import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query';
+import { transaksiQueries } from '@/features/keuangan/api/queries';
+import { productQueries } from '@/features/products/api/queries';
 import { createOrder, deleteOrder, getOrders, updateOrder } from './service';
 import type { OrderFilters, OrderFormValues } from './types';
 
@@ -10,6 +12,14 @@ export const orderQueries = {
       queryFn: () => getOrders(filters)
     })
 };
+
+/** An order also moves money and stock, so those lists reload with it. */
+export const refreshOrders = (queryClient: QueryClient) =>
+  Promise.all(
+    [orderQueries.all(), transaksiQueries.all(), productQueries.all()].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey })
+    )
+  );
 
 export const orderMutations = {
   create: () =>

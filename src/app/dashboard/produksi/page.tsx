@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <PageContainer
       pageTitle='Produksi'
-      pageDescription='Produksi menambah stok motif dan mengurangi bahan.'
+      pageDescription='Produksi menambah stok produk dan mengurangi bahan.'
     >
       <Prefetch resources={['produksi', 'motif']}>
         <ProduksiView />

@@ -8,7 +8,7 @@ import type { DataTableFeatures } from '@/lib/data-table-features';
 import { formatDate, formatRupiah } from '@/lib/format';
 import type { Order } from '../api/types';
 import { CellAction } from './cell-action';
-import { options } from './options';
+import { namaProduk, options } from './options';
 
 export const columnsFor = (motif: Motif[]): ColumnDef<DataTableFeatures, Order>[] => [
   {
@@ -39,7 +39,7 @@ export const columnsFor = (motif: Motif[]): ColumnDef<DataTableFeatures, Order>[
       <ul>
         {row.original.pesanan_item.map((i, n) => (
           <li key={n}>
-            {i.jumlah} x {i.motif?.nama ?? 'Desain custom'}
+            {i.jumlah} x {namaProduk(i.motif ?? { nama: 'Desain custom', kategori: i.kategori })}
             {i.desain_url && /^https?:/.test(i.desain_url) && (
               <a href={i.desain_url} target='_blank' rel='noreferrer' className='ml-1 underline'>
                 desain

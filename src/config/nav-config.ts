@@ -55,7 +55,7 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Product',
+        title: 'Produk',
         url: '/dashboard/product',
         icon: 'product',
         shortcut: ['p', 'p'],

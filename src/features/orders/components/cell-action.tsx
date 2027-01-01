@@ -13,7 +13,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useRole } from '@/features/erp/role';
 import type { Motif } from '@/features/erp/api/types';
-import { orderMutations, orderQueries } from '../api/queries';
+import { orderMutations, refreshOrders } from '../api/queries';
 import type { Order } from '../api/types';
 import { Icons } from '@/components/icons';
 import { useState } from 'react';
@@ -36,7 +36,7 @@ export function CellAction({ motif, data }: CellActionProps) {
       setDeleteOpen(false);
     },
     onError: (error) => toast.error(error.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: orderQueries.all() })
+    onSettled: () => refreshOrders(queryClient)
   });
 
   return (

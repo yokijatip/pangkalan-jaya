@@ -1,8 +1,9 @@
+import { total } from '@/features/erp/api/types';
 import { BUKAN_USAHA, type Transaksi } from './api/types';
 
 type Row = Pick<Transaksi, 'tanggal' | 'jenis' | 'kategori' | 'jumlah'>;
 
-const sum = (rows: Row[]) => rows.reduce((total, r) => total + r.jumlah, 0);
+const sum = (rows: Row[]) => rows.reduce((jumlah, r) => jumlah + r.jumlah, 0);
 
 /** Percent change, null when there is nothing to compare with. */
 const delta = (now: number, before: number) =>
@@ -17,6 +18,33 @@ const perKategori = (rows: Row[]) => {
     })
     .toSorted((a, b) => b.value - a.value);
 };
+
+type PesananBayar = {
+  dibuat_pada: string;
+  pesanan_item: { jumlah: number; harga: number }[];
+  biaya: Pick<Transaksi, 'tanggal' | 'jenis' | 'jumlah'>[];
+};
+
+/**
+ * Receivables from orders: the total counts from the order date, each payment lowers it from
+ * its own date, so the balance of any past month stays right.
+ */
+export const piutangPesanan = (pesanan: PesananBayar[]): Row[] =>
+  pesanan.flatMap((p) => {
+    const row = (tanggal: string, jumlah: number) => ({
+      tanggal,
+      jumlah,
+      jenis: 'piutang',
+      kategori: 'Pesanan'
+    });
+    return [
+      row(
+        new Date(p.dibuat_pada).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }),
+        total(p)
+      ),
+      ...p.biaya.map((b) => row(b.tanggal, b.jenis === 'masuk' ? -b.jumlah : b.jumlah))
+    ];
+  });
 
 /** Cash-basis profit and loss, plus the balance sheet as of the end of `bulan` (YYYY-MM). */
 export function hitungLaporanBulan(transaksi: Row[], aset: Row[], bulan: string) {

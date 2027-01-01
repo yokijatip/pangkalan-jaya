@@ -1,37 +1,31 @@
-// ============================================================
-// Route Handler — Products (list + create)
-// ============================================================
-// The browser's API for products (called from features/products/api/service.ts).
-// Each handler checks auth, then calls the server data layer in
-// features/products/api/data.ts. Connect your database or backend there,
-// not here.
-// ============================================================
-
 import { createProduct, getProducts } from '@/features/products/api/data';
 import { NextRequest, NextResponse } from 'next/server';
 
+const fail = (error: unknown) =>
+  NextResponse.json({ message: (error as Error).message }, { status: 400 });
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
-
-  const page = Number(searchParams.get('page') ?? 1);
-  const limit = Number(searchParams.get('limit') ?? 10);
-  const categories = searchParams.get('categories') ?? undefined;
-  const search = searchParams.get('search') ?? undefined;
-  const sort = searchParams.get('sort') ?? undefined;
-
-  const data = await getProducts({
-    page,
-    limit,
-    categories,
-    search,
-    sort
-  });
-
-  return NextResponse.json(data);
+  try {
+    return NextResponse.json(
+      await getProducts({
+        page: Number(searchParams.get('page') ?? 1),
+        limit: Number(searchParams.get('limit') ?? 10),
+        categories: searchParams.get('categories') ?? undefined,
+        search: searchParams.get('search') ?? undefined,
+        sort: searchParams.get('sort') ?? undefined
+      })
+    );
+  } catch (error) {
+    return fail(error);
+  }
 }
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const data = await createProduct(body);
-  return NextResponse.json(data, { status: 201 });
+  try {
+    await createProduct(await request.json());
+    return NextResponse.json({ ok: true }, { status: 201 });
+  } catch (error) {
+    return fail(error);
+  }
 }

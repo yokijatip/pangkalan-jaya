@@ -13,7 +13,7 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { getRole } from '@/features/erp/server';
-import { getSemua, getTutupBuku } from '@/features/keuangan/api/data';
+import { getAset, getSemua, getTutupBuku } from '@/features/keuangan/api/data';
 import { TutupBukuButton } from '@/features/keuangan/components/tutup-buku-button';
 import { hitungLaporanBulan } from '@/features/keuangan/ringkasan';
 import { formatRupiah } from '@/lib/format';
@@ -57,7 +57,7 @@ export default async function Page({
   const bulan = query && /^\d{4}-(0[1-9]|1[0-2])$/.test(query) ? query : now;
   const [transaksi, aset, riwayat] = await Promise.all([
     getSemua('transaksi'),
-    getSemua('aset'),
+    getAset(),
     getTutupBuku()
   ]);
 

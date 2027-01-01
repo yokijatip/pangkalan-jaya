@@ -1,6 +1,8 @@
 import { HydrationBoundary, dehydrate, noop } from '@tanstack/react-query';
 import { getQueryClient } from '@/lib/query-client';
 import { searchParamsCache } from '@/lib/searchparams';
+import { list } from '@/features/erp/api/data';
+import { erpQueries } from '@/features/erp/api/queries';
 import { getProducts } from '../api/data';
 import { productQueries } from '../api/queries';
 import { ProductTable } from './product-tables';
@@ -26,6 +28,9 @@ export default function ProductListingPage() {
   // the browser's queryFn calls /api/products, which the server can't reach with the user's session.
   void queryClient
     .query({ ...productQueries.list(filters), queryFn: () => getProducts(filters) })
+    .catch(noop);
+  void queryClient
+    .query({ ...erpQueries.list('kategori'), queryFn: () => list('kategori') })
     .catch(noop);
 
   return (

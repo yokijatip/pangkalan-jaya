@@ -3,7 +3,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { erpQueries } from '../api/queries';
-import { createSchemas } from '../api/types';
+import { createSchemas, type Kategori } from '../api/types';
 import { useRole } from '../role';
 import { DataList } from './data-list';
 import { DeleteButton } from './delete-button';
@@ -48,29 +48,51 @@ export function MotifView() {
   );
 }
 
-const bahanFields: FieldConfig[] = [
+const bahanFields = (kategori: Kategori[]): FieldConfig[] => [
   { name: 'nama', label: 'Nama bahan', type: 'text' },
+  {
+    name: 'kategori_id',
+    label: 'Dipakai untuk kategori',
+    type: 'select',
+    options: kategori.map((k) => ({ value: String(k.id), label: k.nama }))
+  },
   { name: 'satuan', label: 'Satuan (mis. gram, meter)', type: 'text' },
   { name: 'stok', label: 'Stok', type: 'number' },
-  { name: 'pakai_per_lembar', label: 'Pemakaian per lembar', type: 'number' },
+  { name: 'pakai_per_lembar', label: 'Pemakaian per satu produk', type: 'number' },
   { name: 'harga_per_satuan', label: 'Harga beli per satuan (Rp)', type: 'number' }
 ];
 
 export function BahanView() {
   const owner = useRole() === 'pemilik';
   const { data } = useSuspenseQuery(erpQueries.list('bahan'));
-  const form = { resource: 'bahan', fields: bahanFields, schema: createSchemas.bahan } as const;
+  const { data: kategori } = useSuspenseQuery(erpQueries.list('kategori'));
+  const form = {
+    resource: 'bahan',
+    fields: bahanFields(kategori),
+    schema: createSchemas.bahan
+  } as const;
 
   return (
     <div className='flex flex-col items-end gap-4'>
       {owner && (
-        <RecordDialog {...form} title='Tambah bahan' defaultValues={{ nama: '', satuan: '' }} />
+        <RecordDialog
+          {...form}
+          title='Tambah bahan'
+          defaultValues={{ nama: '', kategori_id: '', satuan: '' }}
+        />
       )}
       <div className='w-full'>
         <DataList
-          head={['Bahan', 'Stok', 'Pakai per lembar', ...(owner ? ['Harga beli', ''] : [])]}
+          head={[
+            'Bahan',
+            'Kategori',
+            'Stok',
+            'Pakai per produk',
+            ...(owner ? ['Harga beli', ''] : [])
+          ]}
           rows={data.map(({ id, ...b }) => [
             b.nama,
+            b.kategori?.nama ?? '-',
             `${b.stok} ${b.satuan}`,
             `${b.pakai_per_lembar} ${b.satuan}`,
             ...(owner
@@ -82,7 +104,11 @@ export function BahanView() {
                       {...form}
                       id={id}
                       title='Ubah bahan'
-                      defaultValues={{ ...b, harga_per_satuan: b.harga_per_satuan ?? undefined }}
+                      defaultValues={{
+                        ...b,
+                        kategori_id: String(b.kategori_id ?? ''),
+                        harga_per_satuan: b.harga_per_satuan ?? undefined
+                      }}
                     />,
                     <DeleteButton key='d' resource='bahan' id={id} name={b.nama} />
                   )
@@ -109,16 +135,16 @@ export function ProduksiView() {
         fields={[
           {
             name: 'motif_id',
-            label: 'Motif',
+            label: 'Produk',
             type: 'select',
             options: motif.map((m) => ({ value: String(m.id), label: m.nama }))
           },
-          { name: 'jumlah', label: 'Jumlah (lembar)', type: 'number' }
+          { name: 'jumlah', label: 'Jumlah', type: 'number' }
         ]}
       />
       <div className='w-full'>
         <DataList
-          head={['Tanggal', 'Motif', 'Jumlah']}
+          head={['Tanggal', 'Produk', 'Jumlah']}
           rows={data.map((p) => [formatDate(p.dibuat_pada), p.motif.nama, p.jumlah])}
         />
       </div>

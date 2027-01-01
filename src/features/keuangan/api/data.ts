@@ -1,6 +1,6 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
-import { hitungLaporanBulan } from '../ringkasan';
+import { hitungLaporanBulan, piutangPesanan } from '../ringkasan';
 import { transaksiSchema } from '../schemas/transaksi';
 import {
   BUKU,
@@ -108,6 +108,23 @@ export async function getSemua(buku: Buku) {
   }
 }
 
+/** Assets and debts from the ledger, plus what customers still owe on orders. */
+export async function getAset() {
+  const db = await createClient();
+  const aset: Pick<Transaksi, 'tanggal' | 'jenis' | 'kategori' | 'jumlah'>[] =
+    await getSemua('aset');
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from('pesanan')
+      .select('dibuat_pada, pesanan_item(jumlah, harga), biaya(tanggal, jenis, jumlah)')
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    aset.push(...piutangPesanan(data));
+    if (data.length < 1000) return aset;
+  }
+}
+
 export async function getTutupBuku() {
   const db = await createClient();
   const { data, error } = await db
@@ -121,7 +138,7 @@ export async function getTutupBuku() {
 /** The database rejects out-of-order closing and locks transactions up to `bulan`. */
 export async function tutupBuku(bulan: string) {
   const db = await createClient();
-  const [transaksi, aset] = await Promise.all([getSemua('transaksi'), getSemua('aset')]);
+  const [transaksi, aset] = await Promise.all([getSemua('transaksi'), getAset()]);
   const l = hitungLaporanBulan(transaksi, aset, bulan);
   const { error } = await db.from('tutup_buku').insert({
     bulan,

@@ -1,44 +1,27 @@
-// ============================================================
-// Route Handler: Single Product (get, update, delete)
-// ============================================================
-// Calls the server data layer in features/products/api/data.ts.
-// ============================================================
-
 import { deleteProduct, getProductById, updateProduct } from '@/features/products/api/data';
 import { NextRequest, NextResponse } from 'next/server';
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(request: NextRequest, { params }: Params) {
-  const { id } = await params;
-  const data = await getProductById(Number(id));
-
-  if (!data.success) {
-    return NextResponse.json(data, { status: 404 });
+async function respond(run: () => Promise<unknown>) {
+  try {
+    return NextResponse.json((await run()) ?? null);
+  } catch (error) {
+    return NextResponse.json({ message: (error as Error).message }, { status: 400 });
   }
+}
 
-  return NextResponse.json(data);
+export async function GET(_request: NextRequest, { params }: Params) {
+  const { id } = await params;
+  return respond(() => getProductById(Number(id)));
 }
 
 export async function PUT(request: NextRequest, { params }: Params) {
   const { id } = await params;
-  const body = await request.json();
-  const data = await updateProduct(Number(id), body);
-
-  if (!data.success) {
-    return NextResponse.json(data, { status: 404 });
-  }
-
-  return NextResponse.json(data);
+  return respond(async () => updateProduct(Number(id), await request.json()));
 }
 
-export async function DELETE(request: NextRequest, { params }: Params) {
+export async function DELETE(_request: NextRequest, { params }: Params) {
   const { id } = await params;
-  const data = await deleteProduct(Number(id));
-
-  if (!data.success) {
-    return NextResponse.json(data, { status: 404 });
-  }
-
-  return NextResponse.json(data);
+  return respond(() => deleteProduct(Number(id)));
 }

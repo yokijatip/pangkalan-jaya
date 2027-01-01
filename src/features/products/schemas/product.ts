@@ -1,27 +1,36 @@
 import * as z from 'zod';
+import { createSchemas } from '@/features/erp/api/types';
 
-const MAX_FILE_SIZE = 5_000_000;
-const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-export const productSchema = z.object({
+/** What the server saves. */
+export const productSchema = createSchemas.motif.extend({
+  kategori_id: z.coerce.number().int().positive('Wajib dipilih'),
+  deskripsi: z.string().trim().max(500, 'Maksimal 500 karakter'),
+  foto: z
+    .string()
+    .regex(/^[\w-]+\.\w+$/)
+    .nullable()
+});
+
+export const productFormSchema = productSchema.extend({
   image: z
-    .any()
-    .refine((files) => files?.length == 1, 'Image is required.')
-    .refine((files) => files?.[0]?.size <= MAX_FILE_SIZE, 'Max file size is 5MB.')
+    .array(z.instanceof(File))
+    .max(1, 'Maksimal satu foto')
+    .refine((files) => files.every((f) => f.size <= MAX_FILE_SIZE), 'Ukuran foto maksimal 5MB')
     .refine(
-      (files) => ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type),
-      '.jpg, .jpeg, .png and .webp files are accepted.'
-    ),
-  name: z.string().min(2, 'Product name must be at least 2 characters.'),
-  category: z.string().min(1, 'Please select a category'),
-  price: z.number({ message: 'Price is required' }),
-  description: z.string().min(10, 'Description must be at least 10 characters.')
+      (files) => files.every((f) => ACCEPTED_IMAGE_TYPES.includes(f.type)),
+      'Foto harus .jpg, .png, atau .webp'
+    )
 });
 
 export type ProductFormValues = {
-  image: File[] | undefined;
-  name: string;
-  category: string;
-  price: number | undefined;
-  description: string;
+  image: File[];
+  nama: string;
+  kategori_id: string;
+  harga: number | undefined;
+  stok: number | undefined;
+  deskripsi: string;
+  foto: string | null;
 };

@@ -9,6 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import { useRole } from '@/features/erp/role';
 import { productMutations, productQueries } from '../../api/queries';
 import type { Product } from '../../api/types';
 import { Icons } from '@/components/icons';
@@ -25,16 +26,15 @@ export function CellAction({ data }: CellActionProps) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const queryClient = useQueryClient();
+  const owner = useRole() === 'pemilik';
 
   const deleteMutation = useMutation({
     ...productMutations.delete(),
     onSuccess: () => {
-      toast.success('Product deleted successfully');
+      toast.success('Produk dihapus');
       setOpen(false);
     },
-    onError: () => {
-      toast.error('Failed to delete product');
-    },
+    onError: (error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: productQueries.all() })
   });
 
@@ -48,20 +48,27 @@ export function CellAction({ data }: CellActionProps) {
       />
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger render={<Button variant='ghost' className='h-8 w-8 p-0' />}>
-          <span className='sr-only'>Open menu</span>
+          <span className='sr-only'>Buka menu</span>
           <Icons.ellipsis className='h-4 w-4' />
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>Aksi</DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => router.push(`/dashboard/product/${data.id}`)}>
-              <Icons.edit className='mr-2 h-4 w-4' /> Update
+              <Icons.product className='mr-2 h-4 w-4' /> Lihat detail
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setOpen(true)}>
-              <Icons.trash className='mr-2 h-4 w-4' /> Delete
-            </DropdownMenuItem>
+            {owner && (
+              <>
+                <DropdownMenuItem onClick={() => router.push(`/dashboard/product/${data.id}/edit`)}>
+                  <Icons.edit className='mr-2 h-4 w-4' /> Ubah
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setOpen(true)}>
+                  <Icons.trash className='mr-2 h-4 w-4' /> Hapus
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>

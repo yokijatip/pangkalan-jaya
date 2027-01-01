@@ -11,20 +11,31 @@ const pilihId = z.coerce.number().int().positive('Wajib dipilih');
 const item = z
   .object({
     motif_id: z.coerce.number().int().min(0),
+    /** Only for custom designs; a catalogue product brings its own. */
+    kategori_id: z.coerce.number().int().min(0),
     desain_url: z.union([z.url('Tautan tidak valid'), z.literal('')]),
     jumlah: bulat.positive('Minimal 1'),
     harga: bulat
   })
+  .refine((i) => i.motif_id || i.kategori_id, {
+    path: ['kategori_id'],
+    message: 'Wajib dipilih',
+    // by default zod skips this check while another field is invalid
+    when: ({ value }) => !!value
+  })
   .transform((i) => ({
     ...i,
     motif_id: i.motif_id || null,
+    kategori_id: i.kategori_id || null,
     desain_url: i.desain_url || null
   }));
 
 export const createSchemas = {
   motif: z.object({ nama: teks, harga: bulat, stok: bulat }),
+  kategori: z.object({ nama: teks }),
   bahan: z.object({
     nama: teks,
+    kategori_id: pilihId,
     satuan: teks,
     stok: angka,
     pakai_per_lembar: angka,
@@ -56,12 +67,20 @@ export type Resource = keyof typeof createSchemas;
 export interface Motif {
   id: number;
   nama: string;
+  kategori: { nama: string } | null;
   harga: number;
   stok: number;
+}
+export interface Kategori {
+  id: number;
+  nama: string;
 }
 export interface Bahan {
   id: number;
   nama: string;
+  /** Material is only used up by products of this category. */
+  kategori_id: number | null;
+  kategori: { nama: string } | null;
   satuan: string;
   stok: number;
   pakai_per_lembar: number;
@@ -85,7 +104,8 @@ export interface Pesanan {
     jumlah: number;
     harga: number;
     desain_url: string | null;
-    motif: { nama: string } | null;
+    kategori: { nama: string } | null;
+    motif: Pick<Motif, 'nama' | 'kategori'> | null;
   }[];
 }
 export interface Biaya {
@@ -97,6 +117,7 @@ export interface Biaya {
 
 export interface Rows {
   motif: Motif;
+  kategori: Kategori;
   bahan: Bahan;
   produksi: Produksi;
   pesanan: Pesanan;

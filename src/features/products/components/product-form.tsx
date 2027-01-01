@@ -5,11 +5,12 @@ import { LoadingButton } from '@/components/ui/loading-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { useAppForm } from '@/lib/form';
-import { categoryOptions } from '@/features/products/constants/product-options';
-import { productSchema, type ProductFormValues } from '@/features/products/schemas/product';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { erpQueries } from '@/features/erp/api/queries';
+import { productFormSchema, type ProductFormValues } from '@/features/products/schemas/product';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import type * as z from 'zod';
 import { productMutations, productQueries } from '../api/queries';
 import type { Product } from '../api/types';
 
@@ -23,54 +24,46 @@ export default function ProductForm({
   const router = useRouter();
   const queryClient = useQueryClient();
   const isEdit = !!initialData;
+  const { data: kategori } = useSuspenseQuery(erpQueries.list('kategori'));
 
   const createMutation = useMutation({
     ...productMutations.create(),
     onSuccess: () => {
-      toast.success('Product created');
+      toast.success('Produk ditambahkan');
       router.push('/dashboard/product');
     },
-    onError: () => {
-      toast.error("Couldn't create product. Try again.");
-    },
+    onError: (error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: productQueries.all() })
   });
 
   const updateMutation = useMutation({
     ...productMutations.update(),
     onSuccess: () => {
-      toast.success('Product updated');
+      toast.success('Produk disimpan');
       router.push('/dashboard/product');
     },
-    onError: () => {
-      toast.error("Couldn't update product. Try again.");
-    },
+    onError: (error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: productQueries.all() })
   });
 
   const form = useAppForm({
     defaultValues: {
-      image: undefined,
-      name: initialData?.name ?? '',
-      category: initialData?.category ?? '',
-      price: initialData?.price,
-      description: initialData?.description ?? ''
+      image: [],
+      nama: initialData?.nama ?? '',
+      kategori_id: String(initialData?.kategori_id ?? ''),
+      harga: initialData?.harga,
+      stok: initialData?.stok ?? 0,
+      deskripsi: initialData?.deskripsi ?? '',
+      foto: initialData?.foto ?? null
     } as ProductFormValues,
     validators: {
-      onSubmit: productSchema
+      onSubmit: productFormSchema as unknown as z.ZodType<unknown, ProductFormValues>
     },
     onSubmit: ({ value }) => {
-      const payload = {
-        name: value.name,
-        category: value.category,
-        price: value.price!,
-        description: value.description
-      };
-
       if (isEdit) {
-        updateMutation.mutate({ id: initialData.id, values: payload });
+        updateMutation.mutate({ id: initialData.id, values: value });
       } else {
-        createMutation.mutate(payload);
+        createMutation.mutate(value);
       }
     }
   });
@@ -95,56 +88,70 @@ export default function ProductForm({
               name='image'
               children={(field) => (
                 <field.FileUploadField
-                  label='Product Image'
-                  description='Upload a product image'
+                  label='Foto produk'
+                  description={
+                    initialData?.foto
+                      ? 'Kosongkan untuk tetap memakai foto lama. Maksimal 5MB.'
+                      : 'JPG, PNG, atau WebP. Maksimal 5MB.'
+                  }
                   maxSize={5 * 1024 * 1024}
-                  maxFiles={4}
+                  maxFiles={1}
                 />
               )}
             />
 
             <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
               <form.AppField
-                name='name'
+                name='nama'
                 children={(field) => (
-                  <field.TextField label='Product Name' required placeholder='Enter product name' />
-                )}
-              />
-
-              <form.AppField
-                name='category'
-                children={(field) => (
-                  <field.SelectField
-                    label='Category'
+                  <field.TextField
+                    label='Nama produk'
                     required
-                    options={categoryOptions}
-                    placeholder='Select category'
+                    placeholder='Masukkan nama produk'
                   />
                 )}
               />
 
               <form.AppField
-                name='price'
+                name='kategori_id'
+                children={(field) => (
+                  <field.SelectField
+                    label='Kategori'
+                    required
+                    options={kategori.map((k) => ({ value: String(k.id), label: k.nama }))}
+                    placeholder='Pilih kategori'
+                  />
+                )}
+              />
+
+              <form.AppField
+                name='harga'
                 children={(field) => (
                   <field.TextField
-                    label='Price'
+                    label='Harga (Rp)'
                     required
                     type='number'
                     min={0}
-                    step={0.01}
-                    placeholder='Enter price'
+                    step={1}
+                    placeholder='Masukkan harga'
                   />
+                )}
+              />
+
+              <form.AppField
+                name='stok'
+                children={(field) => (
+                  <field.TextField label='Stok' required type='number' min={0} step={1} />
                 )}
               />
             </div>
 
             <form.AppField
-              name='description'
+              name='deskripsi'
               children={(field) => (
                 <field.TextareaField
-                  label='Description'
-                  required
-                  placeholder='Enter product description'
+                  label='Deskripsi'
+                  placeholder='Masukkan deskripsi produk'
                   maxLength={500}
                   rows={4}
                 />
@@ -154,10 +161,10 @@ export default function ProductForm({
 
           <div className='flex justify-end gap-2'>
             <Button type='button' variant='outline' onClick={() => router.back()}>
-              Cancel
+              Batal
             </Button>
             <LoadingButton loading={isPending} type='submit'>
-              {isEdit ? 'Update Product' : 'Add Product'}
+              {isEdit ? 'Simpan' : 'Tambah Produk'}
             </LoadingButton>
           </div>
         </form>

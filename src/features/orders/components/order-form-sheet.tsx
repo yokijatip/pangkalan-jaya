@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import type * as z from 'zod';
@@ -16,15 +16,22 @@ import {
   SheetHeader,
   SheetTitle
 } from '@/components/ui/sheet';
+import { erpQueries } from '@/features/erp/api/queries';
 import { STATUS, SUMBER, type Motif } from '@/features/erp/api/types';
 import { useAppForm } from '@/lib/form';
 import { formatRupiah } from '@/lib/format';
-import { orderMutations, orderQueries } from '../api/queries';
+import { orderMutations, refreshOrders } from '../api/queries';
 import type { Order, OrderFormValues, OrderItemValues } from '../api/types';
 import { orderSchema, orderUpdateSchema } from '../schemas/order';
-import { options } from './options';
+import { namaProduk, options } from './options';
 
-const emptyItem: OrderItemValues = { motif_id: '0', desain_url: '', jumlah: 1, harga: undefined };
+const emptyItem: OrderItemValues = {
+  motif_id: '0',
+  kategori_id: '',
+  desain_url: '',
+  jumlah: 1,
+  harga: undefined
+};
 
 export function OrderFormSheet({
   order,
@@ -39,6 +46,10 @@ export function OrderFormSheet({
 }) {
   const isEdit = !!order;
   const queryClient = useQueryClient();
+  const { data: kategori = [] } = useQuery({
+    ...erpQueries.list('kategori'),
+    enabled: open && !isEdit
+  });
 
   const shared = {
     onSuccess: () => {
@@ -47,7 +58,7 @@ export function OrderFormSheet({
       if (!isEdit) form.reset();
     },
     onError: (error: Error) => toast.error(error.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: orderQueries.all() })
+    onSettled: () => refreshOrders(queryClient)
   };
   const createMutation = useMutation({ ...orderMutations.create(), ...shared });
   const updateMutation = useMutation({ ...orderMutations.update(), ...shared });
@@ -78,7 +89,13 @@ export function OrderFormSheet({
 
   const motifOptions = [
     { value: '0', label: 'Desain custom' },
-    ...motif.map((m) => ({ value: String(m.id), label: `${m.nama} (${formatRupiah(m.harga)})` }))
+    // sorted by label, so products of one category sit together
+    ...motif
+      .map((m) => ({
+        value: String(m.id),
+        label: `${namaProduk(m)} (${formatRupiah(m.harga)})`
+      }))
+      .toSorted((a, b) => a.label.localeCompare(b.label, 'id'))
   ];
 
   return (
@@ -138,8 +155,28 @@ export function OrderFormSheet({
                               }
                             }}
                           >
-                            {(field) => <field.SelectField label='Motif' options={motifOptions} />}
+                            {(field) => <field.SelectField label='Produk' options={motifOptions} />}
                           </form.AppField>
+                          {/* the array field only re-renders when items are added or removed */}
+                          <form.Subscribe selector={(state) => state.values.items[i]?.motif_id}>
+                            {(motifId) =>
+                              motifId === '0' && (
+                                <form.AppField name={`items[${i}].kategori_id`}>
+                                  {(field) => (
+                                    <field.SelectField
+                                      label='Kategori'
+                                      required
+                                      placeholder='Pilih kategori'
+                                      options={kategori.map((k) => ({
+                                        value: String(k.id),
+                                        label: k.nama
+                                      }))}
+                                    />
+                                  )}
+                                </form.AppField>
+                              )
+                            }
+                          </form.Subscribe>
                           <form.AppField name={`items[${i}].desain_url`}>
                             {(field) => (
                               <field.TextField label='Tautan desain (opsional)' type='url' />

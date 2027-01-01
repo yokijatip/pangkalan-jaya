@@ -7,7 +7,7 @@ export const metadata = { title: 'Bahan' };
 export default function Page() {
   return (
     <PageContainer pageTitle='Bahan' pageDescription='Stok bahan baku.'>
-      <Prefetch resources={['bahan']}>
+      <Prefetch resources={['bahan', 'kategori']}>
         <BahanView />
       </Prefetch>
     </PageContainer>
