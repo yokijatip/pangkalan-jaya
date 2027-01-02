@@ -37,7 +37,7 @@ const kolomRincian = (buku: Buku): Kolom[] => [
       <DataTableColumnHeader column={column} label={BUKU[buku].pihak ?? ''} />
     ),
     cell: ({ row }) => (
-      <div className='flex flex-col'>
+      <div className='flex min-w-28 flex-col whitespace-normal'>
         <span>{row.original.pihak || '-'}</span>
         <span className='text-muted-foreground text-xs'>{row.original.metode}</span>
       </div>
@@ -74,7 +74,7 @@ export const columnsFor = (buku: Buku): Kolom[] => [
     accessorKey: 'keterangan',
     header: ({ column }) => <DataTableColumnHeader column={column} label='Keterangan' />,
     cell: ({ row }) => (
-      <div className='flex flex-col'>
+      <div className='flex min-w-40 flex-col whitespace-normal'>
         <span className='font-medium'>{row.original.keterangan}</span>
         <span className='text-muted-foreground text-xs'>{row.original.kategori}</span>
       </div>
