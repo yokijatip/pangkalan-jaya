@@ -1,6 +1,7 @@
 'use client';
 
-import { useDeferredValue, useMemo } from 'react';
+import { useCallback, useDeferredValue, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
@@ -16,6 +17,7 @@ import {
 import type { ColumnFilterItem } from '@/lib/data-table-types';
 import { erpQueries } from '@/features/erp/api/queries';
 import { productQueries } from '../../api/queries';
+import type { Product } from '../../api/types';
 import { columnsFor } from './columns';
 
 /** A filter as its URL text, "Electronics,Books", which is what the server's prefetch reads. */
@@ -53,6 +55,12 @@ export function ProductTable() {
   const { data: kategori } = useSuspenseQuery(erpQueries.list('kategori'));
   const columns = useMemo(() => columnsFor(kategori), [kategori]);
 
+  const router = useRouter();
+  const openDetail = useCallback(
+    (product: Product) => router.push(`/dashboard/product/${product.id}`),
+    [router]
+  );
+
   const pageCount = Math.ceil(data.total_products / params.perPage);
 
   const { table } = useDataTable({
@@ -69,6 +77,7 @@ export function ProductTable() {
   return (
     <DataTable
       table={table}
+      onRowClick={openDetail}
       aria-busy={isStale}
       className={cn('transition-opacity', isStale && 'opacity-60 delay-150')}
     >

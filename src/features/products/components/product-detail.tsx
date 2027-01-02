@@ -20,6 +20,7 @@ import { useRole } from '@/features/erp/role';
 import { formatRupiah } from '@/lib/format';
 import { productQueries } from '../api/queries';
 import { fotoUrl } from '../api/types';
+import { PhotoPreview } from './photo-preview';
 
 export default function ProductDetail({ productId }: { productId: number }) {
   const { data: product } = useSuspenseQuery(productQueries.detail(productId));
@@ -51,13 +52,15 @@ export default function ProductDetail({ productId }: { productId: number }) {
           className='bg-muted flex items-center justify-center overflow-hidden rounded-lg'
         >
           {product.foto ? (
-            <Image
-              src={fotoUrl(product.foto)}
-              alt={product.nama}
-              fill
-              sizes='(min-width: 768px) 360px, 100vw'
-              className='object-cover'
-            />
+            <PhotoPreview src={fotoUrl(product.foto)} alt={product.nama}>
+              <Image
+                src={fotoUrl(product.foto)}
+                alt={product.nama}
+                fill
+                sizes='(min-width: 768px) 360px, 100vw'
+                className='object-cover'
+              />
+            </PhotoPreview>
           ) : (
             <Icons.media className='text-muted-foreground size-8' />
           )}

@@ -36,11 +36,14 @@ import {
 interface DataTableProps<TData extends RowData> extends React.ComponentProps<'div'> {
   table: ReactTable<DataTableFeatures, TData, unknown>;
   actionBar?: React.ReactNode;
+  /** Must be stable (useCallback): rows are memoized. */
+  onRowClick?: (row: TData) => void;
 }
 
 export function DataTable<TData extends RowData>({
   table,
   actionBar,
+  onRowClick,
   children,
   className,
   'aria-label': ariaLabel,
@@ -64,7 +67,7 @@ export function DataTable<TData extends RowData>({
           <ScrollArea className='h-full w-full [&_[data-slot=table-container]]:overflow-visible'>
             <DataTableLayout table={table} aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}>
               <DataTableHeader table={table} />
-              <DataTableBody table={table} />
+              <DataTableBody table={table} onRowClick={onRowClick} />
             </DataTableLayout>
             <ScrollBar orientation='horizontal' />
           </ScrollArea>
@@ -172,9 +175,10 @@ function DataTableHeadCell<TData extends RowData>({
 
 interface DataTableBodyProps<TData extends RowData> {
   table: ReactTable<DataTableFeatures, TData, unknown>;
+  onRowClick?: (row: TData) => void;
 }
 
-function DataTableBody<TData extends RowData>({ table }: DataTableBodyProps<TData>) {
+function DataTableBody<TData extends RowData>({ table, onRowClick }: DataTableBodyProps<TData>) {
   const rows = table.getRowModel().rows;
 
   if (!rows.length) {
@@ -199,7 +203,7 @@ function DataTableBody<TData extends RowData>({ table }: DataTableBodyProps<TDat
   return (
     <TableBody>
       {rows.map((row) => (
-        <DataTableRow key={row.id} row={row} />
+        <DataTableRow key={row.id} row={row} onRowClick={onRowClick} />
       ))}
     </TableBody>
   );
@@ -207,11 +211,19 @@ function DataTableBody<TData extends RowData>({ table }: DataTableBodyProps<TDat
 
 interface DataTableRowProps<TData extends RowData> {
   row: Row<DataTableFeatures, TData>;
+  onRowClick?: (row: TData) => void;
 }
 
 const DataTableRow = React.memo(DataTableRowImpl) as typeof DataTableRowImpl;
 
-function DataTableRowImpl<TData extends RowData>({ row }: DataTableRowProps<TData>) {
+function DataTableRowImpl<TData extends RowData>({ row, onRowClick }: DataTableRowProps<TData>) {
+  function handleClick(event: React.MouseEvent<HTMLTableRowElement>) {
+    const target = event.target as Element;
+    // Menus and dialogs are portals: their clicks bubble here through React but are not in the row.
+    if (!event.currentTarget.contains(target) || target.closest('a,button,input,label')) return;
+    onRowClick?.(row.original);
+  }
+
   return (
     <Subscribe
       source={row.table.store}
@@ -223,7 +235,11 @@ function DataTableRowImpl<TData extends RowData>({ row }: DataTableRowProps<TDat
       })}
     >
       {({ isSelected }) => (
-        <TableRow data-state={isSelected ? 'selected' : undefined} className='group/row'>
+        <TableRow
+          data-state={isSelected ? 'selected' : undefined}
+          className={cn('group/row', onRowClick && 'cursor-pointer')}
+          onClick={onRowClick && handleClick}
+        >
           {row.getVisibleCells().map((cell) => (
             <DataTableCell key={cell.id} cell={cell} pinned={cell.column.getIsPinned()} />
           ))}

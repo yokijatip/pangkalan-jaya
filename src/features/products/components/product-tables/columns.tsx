@@ -10,6 +10,7 @@ import { Icons } from '@/components/icons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CellAction } from './cell-action';
+import { PhotoPreview } from '../photo-preview';
 
 export const columnsFor = (kategori: Kategori[]): ColumnDef<DataTableFeatures, Product>[] => [
   {
@@ -18,13 +19,15 @@ export const columnsFor = (kategori: Kategori[]): ColumnDef<DataTableFeatures, P
     cell: ({ row }) => (
       <div className='bg-muted relative flex size-16 items-center justify-center rounded-lg'>
         {row.original.foto ? (
-          <Image
-            src={fotoUrl(row.original.foto)}
-            alt={row.original.nama}
-            fill
-            sizes='64px'
-            className='rounded-lg object-cover'
-          />
+          <PhotoPreview src={fotoUrl(row.original.foto)} alt={row.original.nama}>
+            <Image
+              src={fotoUrl(row.original.foto)}
+              alt={row.original.nama}
+              fill
+              sizes='64px'
+              className='rounded-lg object-cover'
+            />
+          </PhotoPreview>
         ) : (
           <Icons.media className='text-muted-foreground size-4' />
         )}
