@@ -16,7 +16,17 @@ const p = {
   dibuat_pada: '2027-01-01T00:00:00Z',
   tenggat: null,
   hp: '',
-  pesanan_item: [{ jumlah: 2, harga: 1000, desain_url: null, kategori: null, motif: null }]
+  pesanan_item: [
+    {
+      jumlah: 2,
+      harga: 1000,
+      desain_url: null,
+      kategori: null,
+      motif_id: null,
+      kategori_id: null,
+      motif: null
+    }
+  ]
 };
 assert.match(teksNota(p), /Sisa bayar: Rp\s?1\.500/);
 assert.match(teksNota({ ...p, dibayar: 2000 }), /LUNAS/);

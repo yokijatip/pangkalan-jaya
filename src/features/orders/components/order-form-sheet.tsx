@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import type * as z from 'zod';
+import * as z from 'zod';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { FieldError, FieldGroup } from '@/components/ui/field';
@@ -25,6 +25,12 @@ import type { Order, OrderFormValues, OrderItemValues } from '../api/types';
 import { orderSchema, orderUpdateSchema } from '../schemas/order';
 import { namaProduk, options } from './options';
 
+/** Same checks as an update, minus the items that are not on screen. */
+const lockedSchema = z.preprocess(
+  (v) => ({ ...(v as OrderFormValues), items: undefined }),
+  orderUpdateSchema
+);
+
 const emptyItem: OrderItemValues = {
   motif_id: '0',
   kategori_id: '',
@@ -45,10 +51,12 @@ export function OrderFormSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const isEdit = !!order;
+  // stock was taken from these items when shipped; moving the status back unlocks them
+  const locked = order?.status === 'dikirim' || order?.status === 'selesai';
   const queryClient = useQueryClient();
   const { data: kategori = [] } = useQuery({
     ...erpQueries.list('kategori'),
-    enabled: open && !isEdit
+    enabled: open && !locked
   });
 
   const shared = {
@@ -71,18 +79,28 @@ export function OrderFormSheet({
       dibayar: order?.dibayar ?? 0,
       tenggat: order?.tenggat ?? '',
       hp: order?.hp ?? '',
-      items: [{ ...emptyItem }]
+      items: order
+        ? order.pesanan_item.map((i) => ({
+            motif_id: String(i.motif_id ?? 0),
+            kategori_id: String(i.kategori_id ?? ''),
+            desain_url: i.desain_url ?? '',
+            jumlah: i.jumlah,
+            harga: i.harga
+          }))
+        : [{ ...emptyItem }]
     } as OrderFormValues,
     validators: {
-      onSubmit: (isEdit ? orderUpdateSchema : orderSchema) as unknown as z.ZodType<
-        unknown,
-        OrderFormValues
-      >
+      onSubmit: (locked
+        ? lockedSchema
+        : isEdit
+          ? orderUpdateSchema
+          : orderSchema) as unknown as z.ZodType<unknown, OrderFormValues>
     },
     // send raw input; the server parses it with the same schema
     onSubmit: async ({ value }) => {
       if (isEdit) {
-        await updateMutation.mutateAsync({ id: order.id, values: value }).catch(() => {});
+        const values = (locked ? { ...value, items: undefined } : value) as OrderFormValues;
+        await updateMutation.mutateAsync({ id: order.id, values }).catch(() => {});
       } else {
         await createMutation.mutateAsync(value).catch(() => {});
       }
@@ -107,7 +125,9 @@ export function OrderFormSheet({
           <SheetTitle>{isEdit ? `Ubah Pesanan #${order.id}` : 'Pesanan Baru'}</SheetTitle>
           <SheetDescription>
             {isEdit
-              ? 'Ubah status atau pembayaran. Item tidak bisa diubah.'
+              ? locked
+                ? 'Sudah dikirim: untuk mengubah item, mundurkan status dulu lalu simpan.'
+                : 'Ubah data, item, status, atau pembayaran.'
               : 'DP otomatis tercatat di Keuangan.'}
           </SheetDescription>
         </SheetHeader>
@@ -145,7 +165,7 @@ export function OrderFormSheet({
                   )}
                 />
               )}
-              {!isEdit && (
+              {!locked && (
                 <form.Field name='items' mode='array'>
                   {(items) => (
                     <>

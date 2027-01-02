@@ -1,6 +1,6 @@
 // run: bun src/features/orders/schemas/order.test.ts
 import assert from 'node:assert/strict';
-import { orderSchema } from './order';
+import { orderSchema, orderUpdateSchema } from './order';
 
 const pesanan = (motif_id: string, kategori_id: string) => ({
   pembeli: 'Ani',
@@ -20,3 +20,18 @@ const salah = orderSchema.safeParse({
   items: [{ ...pesanan('0', '').items[0], harga: undefined }]
 });
 assert.ok(salah.error?.issues.some((i) => i.path.join('.') === 'items.0.kategori_id'));
+
+// update: items are optional, and a payment may not exceed the new total
+const ubah = {
+  pembeli: 'A',
+  sumber: 'whatsapp',
+  status: 'baru',
+  dibayar: 20000,
+  tenggat: '',
+  hp: ''
+};
+const barang = { motif_id: '1', kategori_id: '', desain_url: '', jumlah: 2, harga: 10000 };
+assert.ok(orderUpdateSchema.safeParse(ubah).success);
+assert.ok(orderUpdateSchema.safeParse({ ...ubah, items: [barang] }).success);
+assert.ok(!orderUpdateSchema.safeParse({ ...ubah, items: [{ ...barang, jumlah: 1 }] }).success);
+assert.ok(!orderUpdateSchema.safeParse({ ...ubah, items: [] }).success);

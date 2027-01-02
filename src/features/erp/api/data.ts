@@ -22,7 +22,7 @@ const columns: Record<Resource, string> = {
   kategori: 'id, nama',
   produksi: 'id, jumlah, dibuat_pada, motif(nama, kategori(nama))',
   pesanan:
-    'id, pembeli, sumber, status, dibayar, dibuat_pada, tenggat, hp, pesanan_item(jumlah, harga, desain_url, kategori(nama), motif(nama, kategori(nama)))',
+    'id, pembeli, sumber, status, dibayar, dibuat_pada, tenggat, hp, pesanan_item(jumlah, harga, desain_url, motif_id, kategori_id, kategori(nama), motif(nama, kategori(nama)))',
   biaya: 'id, keterangan, jumlah, tanggal'
 };
 

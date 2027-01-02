@@ -97,6 +97,8 @@ export interface Pesanan {
     jumlah: number;
     harga: number;
     desain_url: string | null;
+    motif_id: number | null;
+    kategori_id: number | null;
     kategori: { nama: string } | null;
     motif: Pick<Motif, 'nama' | 'kategori'> | null;
   }[];

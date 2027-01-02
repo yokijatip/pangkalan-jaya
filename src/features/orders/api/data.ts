@@ -61,18 +61,24 @@ export async function createOrder(payload: unknown) {
 }
 
 export async function updateOrder(id: number, payload: unknown) {
-  const values = orderUpdateSchema.parse(payload);
+  const { items, ...values } = orderUpdateSchema.parse(payload);
   const db = await createClient();
-  const current = await db
-    .from('pesanan')
-    .select('pesanan_item(jumlah, harga)')
-    .eq('id', id)
-    .single();
-  if (current.error) throw new Error('Pesanan tidak ditemukan');
-  if (values.dibayar > total(current.data)) throw new Error('Pembayaran melebihi total pesanan');
-  const { data, error } = await db.from('pesanan').update(values).eq('id', id).select('id');
+  // with new items the schema already compared the payment against their total
+  if (!items) {
+    const current = await db
+      .from('pesanan')
+      .select('pesanan_item(jumlah, harga)')
+      .eq('id', id)
+      .single();
+    if (current.error) throw new Error('Pesanan tidak ditemukan');
+    if (values.dibayar > total(current.data)) throw new Error('Pembayaran melebihi total pesanan');
+  }
+  const { error } = await db.rpc('ubah_pesanan', {
+    p_id: id,
+    p_data: values,
+    p_items: items ?? null
+  });
   if (error) throw new Error(error.message);
-  if (!data.length) throw new Error('Tidak punya akses');
 }
 
 export async function deleteOrder(id: number) {
