@@ -166,19 +166,22 @@ export async function bukaBuku(bulan: string) {
   changed(await db.from('tutup_buku').delete().eq('bulan', bulan).select('bulan'));
 }
 
-/** One month's transactions with their details, oldest first, for reports and export. */
-export async function getTransaksiBulan(bulan: string) {
+/** Transactions with their details in a range of days, oldest first, for reports and export. */
+export async function getTransaksiRentang(dari: string, sampai: string) {
   const db = await createClient();
-  const [year, month] = bulan.split('-').map(Number);
-  const next = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
-  // shortcut: one request, so at most 1000 rows a month
-  const { data, error } = await db
-    .from('biaya')
-    .select(`${KOLOM}, pihak, metode`)
-    .gte('tanggal', `${bulan}-01`)
-    .lt('tanggal', next)
-    .order('tanggal')
-    .order('id');
-  if (error) throw new Error(error.message);
-  return data as BarisTransaksi[];
+  const rows: BarisTransaksi[] = [];
+  // page by page: a year can pass PostgREST's 1000-row cap
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from('biaya')
+      .select(`${KOLOM}, pihak, metode`)
+      .gte('tanggal', dari)
+      .lte('tanggal', sampai)
+      .order('tanggal')
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...(data as BarisTransaksi[]));
+    if (data.length < 1000) return rows;
+  }
 }

@@ -14,8 +14,9 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { getRole } from '@/features/erp/server';
-import { getAset, getSemua, getTransaksiBulan } from '@/features/keuangan/api/data';
-import { hitungLaporanBulan } from '@/features/keuangan/ringkasan';
+import { getSemua, getTransaksiRentang } from '@/features/keuangan/api/data';
+import { bacaPeriode, pilihanPeriode } from '@/features/keuangan/periode';
+import { hitungLaporan } from '@/features/keuangan/ringkasan';
 import { formatDate, formatRupiah } from '@/lib/format';
 
 export const metadata = { title: 'Laporan Keuangan' };
@@ -23,47 +24,72 @@ export const metadata = { title: 'Laporan Keuangan' };
 export default async function Page({
   searchParams
 }: {
-  searchParams: Promise<{ bulan?: string }>;
+  searchParams: Promise<{ dari?: string; sampai?: string }>;
 }) {
   if ((await getRole()) !== 'pemilik') notFound();
 
-  const { bulan: query } = await searchParams;
-  const now = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 7);
-  const bulan = query && /^\d{4}-(0[1-9]|1[0-2])$/.test(query) ? query : now;
-  const [semua, aset, rincian] = await Promise.all([
+  const query = await searchParams;
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+  const { dari, sampai } = bacaPeriode(query.dari, query.sampai, today);
+  const [semua, rincian] = await Promise.all([
     getSemua('biaya'),
-    getAset(),
-    getTransaksiBulan(bulan)
+    getTransaksiRentang(dari, sampai)
   ]);
-  const l = hitungLaporanBulan(semua, aset, bulan);
+  const l = hitungLaporan(semua, [], dari, sampai);
 
   return (
     <main className='mx-auto flex max-w-4xl flex-col gap-4 p-4'>
-      <div className='flex flex-wrap items-center justify-between gap-2 print:hidden'>
-        <Link href='/dashboard/keuangan' className={buttonVariants({ variant: 'outline' })}>
-          Kembali
-        </Link>
-        <form className='flex items-center gap-2'>
+      <div className='flex flex-col gap-3 print:hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2'>
+          <Link href='/dashboard/keuangan' className={buttonVariants({ variant: 'outline' })}>
+            Kembali
+          </Link>
+          <div className='flex gap-2'>
+            <a
+              href={`/api/keuangan/export?dari=${dari}&sampai=${sampai}`}
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              <Icons.download /> Excel (CSV)
+            </a>
+            <TombolCetak />
+          </div>
+        </div>
+        <nav aria-label='Pilihan periode' className='flex flex-wrap gap-2'>
+          {pilihanPeriode(today).map((p) => {
+            const aktif = p.dari === dari && p.sampai === sampai;
+            return (
+              <Link
+                key={p.label}
+                href={`/laporan-cetak?dari=${p.dari}&sampai=${p.sampai}`}
+                aria-current={aktif ? 'true' : undefined}
+                className={buttonVariants({ variant: aktif ? 'secondary' : 'outline', size: 'sm' })}
+              >
+                {p.label}
+              </Link>
+            );
+          })}
+        </nav>
+        {/* keyed, so the inputs follow the period picked above */}
+        <form key={`${dari}_${sampai}`} className='flex flex-wrap items-center gap-2'>
           <Input
-            type='month'
-            name='bulan'
-            defaultValue={bulan}
-            aria-label='Bulan'
-            className='w-44'
+            type='date'
+            name='dari'
+            defaultValue={dari}
+            aria-label='Dari tanggal'
+            className='w-40'
+          />
+          <span className='text-muted-foreground text-sm'>sampai</span>
+          <Input
+            type='date'
+            name='sampai'
+            defaultValue={sampai}
+            aria-label='Sampai tanggal'
+            className='w-40'
           />
           <Button type='submit' variant='outline'>
             Tampilkan
           </Button>
         </form>
-        <div className='flex gap-2'>
-          <a
-            href={`/api/keuangan/export?bulan=${bulan}`}
-            className={buttonVariants({ variant: 'outline' })}
-          >
-            <Icons.download /> Excel (CSV)
-          </a>
-          <TombolCetak />
-        </div>
       </div>
 
       <article className='lembar flex flex-col gap-6 rounded-xl p-6 sm:p-10'>
@@ -72,7 +98,7 @@ export default async function Page({
           <div className='text-right'>
             <h1 className='text-2xl font-bold'>Laporan Keuangan</h1>
             <p className='text-muted-foreground text-sm'>
-              {formatDate(`${bulan}-01`, { day: undefined, month: 'long' })}
+              {formatDate(dari)} – {formatDate(sampai)}
             </p>
           </div>
         </header>
@@ -103,7 +129,7 @@ export default async function Page({
             {rincian.length === 0 && (
               <TableRow>
                 <TableCell colSpan={4} className='text-muted-foreground py-8 text-center'>
-                  Belum ada transaksi di bulan ini.
+                  Belum ada transaksi di periode ini.
                 </TableCell>
               </TableRow>
             )}

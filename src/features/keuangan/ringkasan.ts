@@ -47,15 +47,20 @@ export const piutangPesanan = (pesanan: PesananBayar[]): Row[] =>
   });
 
 /** Cash-basis profit and loss, plus the balance sheet as of the end of `bulan` (YYYY-MM). */
-export function hitungLaporanBulan(transaksi: Row[], aset: Row[], bulan: string) {
-  const sampai = transaksi.filter((r) => r.tanggal.slice(0, 7) <= bulan);
-  const ini = sampai.filter((r) => r.tanggal.startsWith(bulan));
+export const hitungLaporanBulan = (transaksi: Row[], aset: Row[], bulan: string) =>
+  // "-31" sorts at or after every real date of the month
+  hitungLaporan(transaksi, aset, `${bulan}-01`, `${bulan}-31`);
+
+/** The same for any range of days, both ends included. */
+export function hitungLaporan(transaksi: Row[], aset: Row[], dari: string, akhir: string) {
+  const sampai = transaksi.filter((r) => r.tanggal <= akhir);
+  const ini = sampai.filter((r) => r.tanggal >= dari);
   const jenis = (rows: Row[], value: string) => rows.filter((r) => r.jenis === value);
   const saldo = (rows: Row[]) => sum(jenis(rows, 'masuk')) - sum(jenis(rows, 'keluar'));
   const usaha = ini.filter((r) => !BUKAN_USAHA.includes(r.kategori));
   const pendapatan = perKategori(jenis(usaha, 'masuk'));
   const beban = perKategori(jenis(usaha, 'keluar'));
-  const harta = aset.filter((r) => r.tanggal.slice(0, 7) <= bulan);
+  const harta = aset.filter((r) => r.tanggal <= akhir);
 
   const kasAkhir = saldo(sampai);
   return {
