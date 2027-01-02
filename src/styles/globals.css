@@ -22,6 +22,17 @@
 
 @import './theme.css';
 
+/* Surplus amounts; shortfalls use the theme's destructive */
+:root {
+  --success: oklch(0.6 0.15 155);
+}
+.dark {
+  --success: oklch(0.77 0.17 160);
+}
+@theme inline {
+  --color-success: var(--success);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

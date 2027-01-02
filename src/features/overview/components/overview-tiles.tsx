@@ -38,13 +38,33 @@ export function KpiCard({
     icon: React.ComponentType<{ className?: string }>;
     delta?: number | null;
     spark?: number[];
+    /** The amount behind `value`, for money that can be a surplus (green) or a shortfall (red) */
+    surplus?: number;
   };
   /** Bars fill the tile under the number instead of a small sparkline beside it */
   bars?: boolean;
   className?: string;
 }) {
+  const angka = cn(
+    'text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums',
+    kpi.surplus! > 0 && 'text-success',
+    kpi.surplus! < 0 && 'text-destructive'
+  );
+
+  const minus = kpi.surplus! < 0;
+  // a shortfall is spelled out and tinted, so it does not hinge on a thin "-" or on colour alone
+  const hint = (
+    <span
+      className={cn('text-xs', minus ? 'text-destructive font-medium' : 'text-muted-foreground')}
+    >
+      {minus ? `Minus · ${kpi.hint}` : kpi.hint}
+    </span>
+  );
+
   return (
-    <Card className={cn('justify-between', className)}>
+    <Card
+      className={cn('justify-between', minus && 'bg-destructive/10 ring-destructive/60', className)}
+    >
       <CardHeader>
         <CardDescription className='flex items-center gap-2'>
           <IconChip icon={kpi.icon} className='size-7' />
@@ -59,18 +79,18 @@ export function KpiCard({
       {bars && kpi.spark ? (
         <CardContent className='flex flex-1 flex-col gap-3'>
           <div className='flex items-baseline gap-2'>
-            <span className='text-2xl font-semibold tracking-tight tabular-nums'>{kpi.value}</span>
-            <span className='text-muted-foreground text-xs'>{kpi.hint}</span>
+            <span className={angka}>{kpi.value}</span>
+            {hint}
           </div>
           <Sparkline data={kpi.spark} type='bar' className='h-auto min-h-16 flex-1' />
         </CardContent>
       ) : (
         <CardContent className='flex items-end justify-between gap-4'>
           <div className='flex flex-col'>
-            <span className='text-2xl font-semibold tracking-tight tabular-nums'>{kpi.value}</span>
-            <span className='text-muted-foreground text-xs'>{kpi.hint}</span>
+            <span className={angka}>{kpi.value}</span>
+            {hint}
           </div>
-          {kpi.spark && <Sparkline data={kpi.spark} className='h-10 w-24' />}
+          {kpi.spark && <Sparkline data={kpi.spark} className='h-10 w-24 min-w-0' />}
         </CardContent>
       )}
     </Card>
@@ -159,5 +179,6 @@ export function KpiTile({
 }) {
   const { uang, ...kpi } = KPI[jenis];
   const value = uang ? formatRupiah(data.value) : data.value.toLocaleString('id-ID');
-  return <KpiCard kpi={{ ...kpi, ...data, value }} bars={bars} />;
+  const surplus = uang ? data.value : undefined;
+  return <KpiCard kpi={{ ...kpi, ...data, value, surplus }} bars={bars} />;
 }

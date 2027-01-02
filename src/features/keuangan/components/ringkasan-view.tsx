@@ -21,6 +21,7 @@ import {
 import { KpiCard } from '@/features/overview/components/overview-tiles';
 import { ChannelBars, IconChip } from '@/features/overview/components/widgets';
 import { formatDate, formatRupiah } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import type { Transaksi } from '../api/types';
 import type { Ringkasan } from '../ringkasan';
 
@@ -47,8 +48,17 @@ export function RingkasanView({ data, terbaru }: { data: Ringkasan; terbaru: Tra
       <Card className='from-chart-1/15 via-chart-1/5 to-card bg-gradient-to-br md:col-span-2 lg:row-span-2'>
         <CardContent className='flex flex-1 flex-col gap-4'>
           <div className='flex flex-col gap-1'>
-            <span className='text-muted-foreground text-sm'>Saldo kas</span>
-            <span className='text-4xl font-semibold tracking-tight tabular-nums'>
+            <span className='text-muted-foreground text-sm'>
+              Saldo kas
+              {data.kas < 0 && <span className='text-destructive font-medium'> · Minus</span>}
+            </span>
+            <span
+              className={cn(
+                'text-4xl font-semibold tracking-tight tabular-nums',
+                data.kas > 0 && 'text-success',
+                data.kas < 0 && 'text-destructive'
+              )}
+            >
               {formatRupiah(data.kas)}
             </span>
           </div>
@@ -88,6 +98,7 @@ export function RingkasanView({ data, terbaru }: { data: Ringkasan; terbaru: Tra
         kpi={{
           label: 'Laba bersih',
           value: formatRupiah(data.laba),
+          surplus: data.laba,
           hint: 'bulan ini',
           icon: Icons.check
         }}
