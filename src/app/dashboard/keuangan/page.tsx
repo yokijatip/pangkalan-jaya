@@ -1,4 +1,7 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Icons } from '@/components/icons';
+import { buttonVariants } from '@/components/ui/button';
 import PageContainer from '@/components/layout/page-container';
 import { getRole } from '@/features/erp/server';
 import { getAset, getSemua } from '@/features/keuangan/api/data';
@@ -13,7 +16,15 @@ export default async function Page() {
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
 
   return (
-    <PageContainer pageTitle='Keuangan' pageDescription='Kondisi keuangan usaha.'>
+    <PageContainer
+      pageTitle='Keuangan'
+      pageDescription='Kondisi keuangan usaha.'
+      pageHeaderAction={
+        <Link href='/laporan-cetak' className={buttonVariants()}>
+          <Icons.download /> Export laporan
+        </Link>
+      }
+    >
       <RingkasanView
         data={hitungRingkasan(transaksi, aset, today)}
         terbaru={transaksi.slice(0, 5)}

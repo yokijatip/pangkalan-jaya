@@ -22,6 +22,22 @@
 
 @import './theme.css';
 
+/* Invoice and report sheets: white paper in both themes, on screen and in print */
+.lembar {
+  --foreground: #111;
+  --muted-foreground: #555;
+  --muted: #f4f4f4;
+  --border: #ddd;
+  background: #fff;
+  color: #111;
+}
+.lembar img[src$='logo.svg'] {
+  display: block;
+}
+.lembar img[src$='logo-putih.svg'] {
+  display: none;
+}
+
 /* Surplus amounts; shortfalls use the theme's destructive */
 :root {
   --success: oklch(0.6 0.15 155);

@@ -165,3 +165,20 @@ export async function bukaBuku(bulan: string) {
   const db = await createClient();
   changed(await db.from('tutup_buku').delete().eq('bulan', bulan).select('bulan'));
 }
+
+/** One month's transactions with their details, oldest first, for reports and export. */
+export async function getTransaksiBulan(bulan: string) {
+  const db = await createClient();
+  const [year, month] = bulan.split('-').map(Number);
+  const next = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
+  // shortcut: one request, so at most 1000 rows a month
+  const { data, error } = await db
+    .from('biaya')
+    .select(`${KOLOM}, pihak, metode`)
+    .gte('tanggal', `${bulan}-01`)
+    .lt('tanggal', next)
+    .order('tanggal')
+    .order('id');
+  if (error) throw new Error(error.message);
+  return data as BarisTransaksi[];
+}

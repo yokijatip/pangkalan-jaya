@@ -65,6 +65,9 @@ export function CellAction({ motif, data }: CellActionProps) {
             <DropdownMenuItem onClick={() => window.open(linkWa(data), '_blank', 'noreferrer')}>
               <Icons.send className='mr-2 h-4 w-4' /> Kirim nota WA
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => window.open(`/invoice/${data.id}`, '_blank')}>
+              <Icons.page className='mr-2 h-4 w-4' /> Invoice
+            </DropdownMenuItem>
             {owner && (
               <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
                 <Icons.trash className='mr-2 h-4 w-4' /> Hapus

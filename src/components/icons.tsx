@@ -69,6 +69,7 @@ import {
   IconSearch,
   IconSelector,
   IconSend,
+  IconDownload,
   IconSettings,
   IconShare,
   IconSlash,
@@ -152,6 +153,7 @@ export const Icons = {
   phone: IconPhone,
   video: IconVideo,
   send: IconSend,
+  download: IconDownload,
   paperclip: IconPaperclip,
 
   // Files

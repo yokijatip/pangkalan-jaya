@@ -62,6 +62,7 @@ Sudah jalan:
 - Halaman motif, biaya, laporan sudah ada (`src/features/erp/`), tetapi disembunyikan dari menu; menunya di `src/config/nav-config.erp.ts`.
 - Pengaturan: profil (nama, HP, foto di bucket `avatar`, lewat fungsi `ubah_profil`), ganti kata sandi, tampilan.
 - Notifikasi (`src/features/notifications/`) dihitung dari data: tenggat ≤3 hari dan stok ≤10. Status dibaca disimpan per perangkat.
+- Invoice pesanan (`/invoice/[id]`) dan laporan bulanan (`/laporan-cetak`, ekspor CSV, khusus pemilik). PDF lewat cetak browser.
 - Logo, ikon PWA, tema `pangkalan-jaya`.
 
 Catatan:
