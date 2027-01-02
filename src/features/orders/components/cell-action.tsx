@@ -17,6 +17,7 @@ import { orderMutations, refreshOrders } from '../api/queries';
 import type { Order } from '../api/types';
 import { Icons } from '@/components/icons';
 import { useState } from 'react';
+import { linkWa } from '../nota';
 import { OrderFormSheet } from './order-form-sheet';
 
 interface CellActionProps {
@@ -60,6 +61,9 @@ export function CellAction({ motif, data }: CellActionProps) {
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => setEditOpen(true)}>
               <Icons.edit className='mr-2 h-4 w-4' /> Ubah
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => window.open(linkWa(data), '_blank', 'noreferrer')}>
+              <Icons.send className='mr-2 h-4 w-4' /> Kirim nota WA
             </DropdownMenuItem>
             {owner && (
               <DropdownMenuItem onClick={() => setDeleteOpen(true)}>

@@ -86,14 +86,6 @@ export function RingkasanView({ data, terbaru }: { data: Ringkasan; terbaru: Tra
       />
       <KpiCard
         kpi={{
-          label: 'Modal disetor',
-          value: formatRupiah(data.modal),
-          hint: 'modal dikurangi prive',
-          icon: Icons.billing
-        }}
-      />
-      <KpiCard
-        kpi={{
           label: 'Laba bersih',
           value: formatRupiah(data.laba),
           hint: 'bulan ini',
@@ -102,33 +94,9 @@ export function RingkasanView({ data, terbaru }: { data: Ringkasan; terbaru: Tra
       />
       <KpiCard
         kpi={{
-          label: 'Total aset',
-          value: formatRupiah(data.aset),
-          hint: 'harta usaha',
-          icon: Icons.product
-        }}
-      />
-      <KpiCard
-        kpi={{
-          label: 'Kekayaan bersih',
-          value: formatRupiah(data.bersih),
-          hint: 'kas + aset + piutang - utang',
-          icon: Icons.creditCard
-        }}
-      />
-      <KpiCard
-        kpi={{
-          label: 'Utang',
-          value: formatRupiah(data.hutang),
-          hint: 'harus dibayar',
-          icon: Icons.warning
-        }}
-      />
-      <KpiCard
-        kpi={{
           label: 'Piutang',
           value: formatRupiah(data.piutang),
-          hint: 'termasuk sisa bayar pesanan',
+          hint: 'belum dibayar pembeli',
           icon: Icons.clock
         }}
       />
@@ -143,15 +111,6 @@ export function RingkasanView({ data, terbaru }: { data: Ringkasan; terbaru: Tra
         </CardContent>
       </Card>
       <Card className='md:col-span-2'>
-        <CardHeader>
-          <CardTitle>Komposisi aset</CardTitle>
-          <CardDescription>Per kategori</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Kategori data={data.komposisiAset} />
-        </CardContent>
-      </Card>
-      <Card className='md:col-span-2 lg:col-span-4'>
         <CardHeader>
           <CardTitle>Transaksi terbaru</CardTitle>
           <CardDescription>5 terakhir</CardDescription>

@@ -29,7 +29,14 @@ export async function getOrders({
   const [by] = sort ? (JSON.parse(sort) as { id: string; desc: boolean }[]) : [];
   if (by) {
     const key = (o: (typeof all)[number]) =>
-      by.id === 'name' ? o.pembeli.toLowerCase() : by.id === 'total' ? total(o) : o.id;
+      by.id === 'name'
+        ? o.pembeli.toLowerCase()
+        : by.id === 'total'
+          ? total(o)
+          : by.id === 'tenggat'
+            ? // orders without a due date sort last
+              (o.tenggat ?? '9999')
+            : o.id;
     found.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * (by.desc ? -1 : 1));
   }
 

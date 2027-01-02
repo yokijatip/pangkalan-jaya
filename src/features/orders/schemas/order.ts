@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { createSchemas, STATUS, SUMBER, total } from '@/features/erp/api/types';
+import { createSchemas, hp, STATUS, SUMBER, tenggat, total } from '@/features/erp/api/types';
 
 const LEBIH = { path: ['dibayar'], message: 'Melebihi total pesanan' };
 
@@ -16,5 +16,7 @@ export const orderUpdateSchema = z.object({
   dibayar: z
     .number({ error: 'Wajib diisi' })
     .int('Harus bilangan bulat')
-    .min(0, 'Tidak boleh minus')
+    .min(0, 'Tidak boleh minus'),
+  tenggat,
+  hp
 });

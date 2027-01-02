@@ -69,6 +69,8 @@ export function OrderFormSheet({
       sumber: order?.sumber ?? 'whatsapp',
       status: order?.status ?? 'baru',
       dibayar: order?.dibayar ?? 0,
+      tenggat: order?.tenggat ?? '',
+      hp: order?.hp ?? '',
       items: [{ ...emptyItem }]
     } as OrderFormValues,
     validators: {
@@ -124,6 +126,10 @@ export function OrderFormSheet({
               <form.AppField
                 name='pembeli'
                 children={(field) => <field.TextField label='Nama pembeli' required />}
+              />
+              <form.AppField
+                name='hp'
+                children={(field) => <field.TextField label='No. WhatsApp (opsional)' type='tel' />}
               />
               <form.AppField
                 name='sumber'
@@ -215,6 +221,10 @@ export function OrderFormSheet({
                   )}
                 </form.Field>
               )}
+              <form.AppField
+                name='tenggat'
+                children={(field) => <field.TextField label='Tenggat (opsional)' type='date' />}
+              />
               <form.AppField
                 name='dibayar'
                 children={(field) => (

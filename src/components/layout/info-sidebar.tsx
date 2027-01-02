@@ -17,17 +17,12 @@ import {
 
 // Default/fallback data when no content is set
 const defaultData = {
-  title: 'Documentation',
+  title: 'Informasi',
   sections: [
     {
-      title: 'Getting Started',
-      description: 'Learn how to get started with this application.',
-      links: [
-        {
-          title: 'Installation Guide',
-          url: '#'
-        }
-      ]
+      title: 'Bantuan',
+      description: 'Belum ada informasi untuk halaman ini.',
+      links: []
     }
   ]
 };

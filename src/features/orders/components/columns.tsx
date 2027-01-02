@@ -9,8 +9,30 @@ import { formatDate, formatRupiah } from '@/lib/format';
 import type { Order } from '../api/types';
 import { CellAction } from './cell-action';
 import { namaProduk, options } from './options';
+import { tanggalWib } from '@/features/overview/dashboard';
+import { sisaHari } from '../nota';
 
-export const columnsFor = (motif: Motif[]): ColumnDef<DataTableFeatures, Order>[] => [
+/** Flags an unshipped order that is late or due within three days. */
+function Tenggat({ order, today }: { order: Order; today: string }) {
+  if (!order.tenggat) return <span className='text-muted-foreground'>-</span>;
+  const sisa = sisaHari(order.tenggat, today);
+  const belumKirim = !['dikirim', 'selesai'].includes(order.status);
+  return (
+    <div className='flex flex-col items-start gap-1'>
+      <span className='whitespace-nowrap'>{formatDate(order.tenggat, { month: 'short' })}</span>
+      {belumKirim && sisa <= 3 && (
+        <Badge variant={sisa < 0 ? 'destructive' : 'secondary'}>
+          {sisa < 0 ? `Terlambat ${-sisa} hari` : sisa === 0 ? 'Hari ini' : `${sisa} hari lagi`}
+        </Badge>
+      )}
+    </div>
+  );
+}
+
+export const columnsFor = (
+  motif: Motif[],
+  today = tanggalWib(new Date())
+): ColumnDef<DataTableFeatures, Order>[] => [
   {
     id: 'name',
     accessorKey: 'pembeli',
@@ -67,6 +89,12 @@ export const columnsFor = (motif: Motif[]): ColumnDef<DataTableFeatures, Order>[
         <Badge>Lunas</Badge>
       );
     }
+  },
+  {
+    id: 'tenggat',
+    accessorFn: (row) => row.tenggat ?? '',
+    header: ({ column }) => <DataTableColumnHeader column={column} label='Tenggat' />,
+    cell: ({ row }) => <Tenggat order={row.original} today={today} />
   },
   {
     id: 'status',

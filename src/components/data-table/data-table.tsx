@@ -160,7 +160,7 @@ function DataTableHeadCell<TData extends RowData>({
         <TableHead
           aria-sort={ariaSort}
           colSpan={header.colSpan}
-          className={cn('overflow-hidden', pinned && 'bg-muted')}
+          className={cn('overflow-hidden', pinned && 'bg-muted max-md:static!')}
           style={getColumnPinningStyle(header.column)}
         >
           {header.isPlaceholder ? null : <FlexRender header={header} />}
@@ -187,7 +187,7 @@ function DataTableBody<TData extends RowData>({ table }: DataTableBodyProps<TDat
                 colSpan={table.getVisibleLeafColumns().length || 1}
                 className='h-24 text-center'
               >
-                No results.
+                Belum ada data.
               </TableCell>
             </TableRow>
           </TableBody>
@@ -266,6 +266,6 @@ function DataTableActionBar<TData extends RowData>({
 
 function getCellClassName(pinned: ColumnPinningPosition) {
   return pinned
-    ? 'overflow-hidden bg-background transition-colors group-hover/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))] group-has-aria-expanded/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))] group-data-[state=selected]/row:bg-muted'
+    ? 'max-md:static! overflow-hidden bg-background transition-colors group-hover/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))] group-has-aria-expanded/row:bg-[color-mix(in_srgb,var(--muted)_50%,var(--background))] group-data-[state=selected]/row:bg-muted'
     : 'overflow-hidden';
 }

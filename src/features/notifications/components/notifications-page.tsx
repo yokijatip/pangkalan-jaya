@@ -74,38 +74,38 @@ export default function NotificationsPage() {
 
   return (
     <PageContainer
-      pageTitle='Notifications'
-      pageDescription='View and manage all your notifications.'
+      pageTitle='Notifikasi'
+      pageDescription='Semua notifikasi Anda.'
       pageHeaderAction={
         count > 0 ? (
           <Button variant='outline' size='sm' onClick={markAllAsRead}>
-            Mark all as read
+            Tandai semua dibaca
           </Button>
         ) : undefined
       }
     >
       <Tabs defaultValue='all'>
         <TabsList>
-          <TabsTrigger value='all'>All ({notifications.length})</TabsTrigger>
-          <TabsTrigger value='unread'>Unread ({unreadNotifications.length})</TabsTrigger>
-          <TabsTrigger value='read'>Read ({readNotifications.length})</TabsTrigger>
+          <TabsTrigger value='all'>Semua ({notifications.length})</TabsTrigger>
+          <TabsTrigger value='unread'>Belum dibaca ({unreadNotifications.length})</TabsTrigger>
+          <TabsTrigger value='read'>Dibaca ({readNotifications.length})</TabsTrigger>
         </TabsList>
         <TabsContent value='all' className='mt-4'>
           {renderList(notifications, {
-            title: 'No notifications yet',
-            description: 'Mentions, task updates and billing notices will show up here.'
+            title: 'Belum ada notifikasi',
+            description: 'Notifikasi akan muncul di sini.'
           })}
         </TabsContent>
         <TabsContent value='unread' className='mt-4'>
           {renderList(unreadNotifications, {
-            title: 'You’re all caught up',
-            description: 'No unread notifications. New ones will appear here.'
+            title: 'Semua sudah dibaca',
+            description: 'Tidak ada notifikasi baru.'
           })}
         </TabsContent>
         <TabsContent value='read' className='mt-4'>
           {renderList(readNotifications, {
-            title: 'Nothing read yet',
-            description: 'Notifications you mark as read move here.'
+            title: 'Belum ada yang dibaca',
+            description: 'Notifikasi yang sudah dibaca pindah ke sini.'
           })}
         </TabsContent>
       </Tabs>

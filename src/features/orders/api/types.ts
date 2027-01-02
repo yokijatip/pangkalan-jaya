@@ -30,5 +30,7 @@ export type OrderFormValues = {
   sumber: string;
   status: string;
   dibayar: number | undefined;
+  tenggat: string;
+  hp: string;
   items: OrderItemValues[];
 };

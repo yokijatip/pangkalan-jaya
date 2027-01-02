@@ -100,7 +100,8 @@ export function OrdersTable() {
       <DataTable
         table={table}
         aria-busy={isStale}
-        className={cn('transition-opacity', isStale && 'opacity-60 delay-150')}
+        // the cards above would squeeze the table to one row on a phone; let the page scroll instead
+        className={cn('min-h-[32rem] transition-opacity', isStale && 'opacity-60 delay-150')}
       >
         <DataTableToolbar table={table} />
       </DataTable>

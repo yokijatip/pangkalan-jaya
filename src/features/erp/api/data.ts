@@ -22,7 +22,7 @@ const columns: Record<Resource, string> = {
   kategori: 'id, nama',
   produksi: 'id, jumlah, dibuat_pada, motif(nama, kategori(nama))',
   pesanan:
-    'id, pembeli, sumber, status, dibayar, dibuat_pada, pesanan_item(jumlah, harga, desain_url, kategori(nama), motif(nama, kategori(nama)))',
+    'id, pembeli, sumber, status, dibayar, dibuat_pada, tenggat, hp, pesanan_item(jumlah, harga, desain_url, kategori(nama), motif(nama, kategori(nama)))',
   biaya: 'id, keterangan, jumlah, tanggal'
 };
 
@@ -44,7 +44,9 @@ export async function create(resource: Resource, values: Values) {
         p_pembeli: values.pembeli,
         p_sumber: values.sumber,
         p_dibayar: values.dibayar,
-        p_items: values.items
+        p_items: values.items,
+        p_tenggat: values.tenggat,
+        p_hp: values.hp
       })
     );
   } else {

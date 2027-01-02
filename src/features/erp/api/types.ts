@@ -8,6 +8,16 @@ const angka = z.number({ error: 'Wajib diisi' }).min(0, 'Tidak boleh minus');
 const bulat = angka.int('Harus bilangan bulat');
 const pilihId = z.coerce.number().int().positive('Wajib dipilih');
 
+/** '' from an empty date input means no due date. */
+export const tenggat = z
+  .union([z.iso.date('Tanggal tidak valid'), z.literal('')])
+  .transform((v) => v || null);
+export const hp = z
+  .string()
+  .trim()
+  .max(20, 'Maksimal 20 karakter')
+  .regex(/^[0-9+ -]*$/, 'Hanya angka');
+
 const item = z
   .object({
     motif_id: z.coerce.number().int().min(0),
@@ -38,6 +48,8 @@ export const createSchemas = {
     pembeli: teks,
     sumber: z.enum(SUMBER, 'Wajib dipilih'),
     dibayar: bulat,
+    tenggat: tenggat.default(null),
+    hp: hp.default(''),
     items: z.array(item).min(1, 'Minimal satu item')
   }),
   biaya: z.object({
@@ -79,6 +91,8 @@ export interface Pesanan {
   status: (typeof STATUS)[number];
   dibayar: number;
   dibuat_pada: string;
+  tenggat: string | null;
+  hp: string;
   pesanan_item: {
     jumlah: number;
     harga: number;

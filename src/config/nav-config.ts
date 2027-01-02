@@ -93,9 +93,7 @@ export const navGroups: NavGroup[] = [
             shortcut: ['k', 'u']
           },
           { title: 'Pemasukan', url: '/dashboard/keuangan/pemasukan', icon: 'trendingUp' },
-          { title: 'Pengeluaran', url: '/dashboard/keuangan/pengeluaran', icon: 'trendingDown' },
-          { title: 'Aset & Utang', url: '/dashboard/keuangan/aset', icon: 'product' },
-          { title: 'Laporan & Tutup Buku', url: '/dashboard/keuangan/laporan', icon: 'post' }
+          { title: 'Pengeluaran', url: '/dashboard/keuangan/pengeluaran', icon: 'trendingDown' }
         ]
       }
     ]
@@ -104,6 +102,25 @@ export const navGroups: NavGroup[] = [
 
 // Hidden from the sidebar and Cmd+K; pages stay reachable by URL. Move into navGroups to show.
 export const hiddenNavGroups: NavGroup[] = [
+  {
+    label: 'Keuangan lanjutan',
+    items: [
+      {
+        title: 'Aset & Utang',
+        url: '/dashboard/keuangan/aset',
+        icon: 'product',
+        access: { role: 'pemilik' },
+        items: []
+      },
+      {
+        title: 'Laporan & Tutup Buku',
+        url: '/dashboard/keuangan/laporan',
+        icon: 'post',
+        access: { role: 'pemilik' },
+        items: []
+      }
+    ]
+  },
   {
     label: 'Elements',
     items: [

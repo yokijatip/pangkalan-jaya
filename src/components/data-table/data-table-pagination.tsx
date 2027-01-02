@@ -98,16 +98,16 @@ function DataTablePaginationContent<TData extends RowData>({
       {...props}
     >
       <div role='status' className='text-sm whitespace-nowrap text-muted-foreground'>
-        {selectedRowCount} {selectedRowCount === 1 ? 'row' : 'rows'} selected
+        {selectedRowCount} baris dipilih
         {selectedRowCount > visibleSelectedRowCount
-          ? ` (${selectedRowCount - visibleSelectedRowCount} not shown)`
+          ? ` (${selectedRowCount - visibleSelectedRowCount} tidak tampil)`
           : ''}
         .
       </div>
       <div className='flex items-center gap-2 sm:gap-6 lg:gap-8'>
         <div className='hidden items-center gap-2 sm:flex'>
           <p id={pageSizeLabelId} className='text-sm font-medium whitespace-nowrap'>
-            Rows per page
+            Baris per halaman
           </p>
           <Select
             value={`${pageSize}`}
@@ -137,11 +137,11 @@ function DataTablePaginationContent<TData extends RowData>({
           role='status'
           className='flex items-center justify-center text-sm font-medium whitespace-nowrap'
         >
-          Page {pageIndex + 1} of {pageCount}
+          Halaman {pageIndex + 1} dari {pageCount}
         </div>
         <div className='flex items-center gap-1'>
           <Button
-            aria-label='Go to first page'
+            aria-label='Ke halaman pertama'
             variant='outline'
             size='icon'
             className='hidden size-8 lg:flex'
@@ -151,7 +151,7 @@ function DataTablePaginationContent<TData extends RowData>({
             <IconChevronsLeft className='rtl:rotate-180' />
           </Button>
           <Button
-            aria-label='Go to previous page'
+            aria-label='Ke halaman sebelumnya'
             variant='outline'
             size='icon'
             className='size-8'
@@ -161,7 +161,7 @@ function DataTablePaginationContent<TData extends RowData>({
             <IconChevronLeft className='rtl:rotate-180' />
           </Button>
           <Button
-            aria-label='Go to next page'
+            aria-label='Ke halaman berikutnya'
             variant='outline'
             size='icon'
             className='size-8'
@@ -171,7 +171,7 @@ function DataTablePaginationContent<TData extends RowData>({
             <IconChevronRight className='rtl:rotate-180' />
           </Button>
           <Button
-            aria-label='Go to last page'
+            aria-label='Ke halaman terakhir'
             variant='outline'
             size='icon'
             className='hidden size-8 lg:flex'

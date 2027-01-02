@@ -16,13 +16,13 @@ export const columnsFor = (kategori: Kategori[]): ColumnDef<DataTableFeatures, P
     accessorKey: 'foto',
     header: 'FOTO',
     cell: ({ row }) => (
-      <div className='bg-muted relative flex aspect-square min-w-12 items-center justify-center rounded-lg'>
+      <div className='bg-muted relative flex size-16 items-center justify-center rounded-lg'>
         {row.original.foto ? (
           <Image
             src={fotoUrl(row.original.foto)}
             alt={row.original.nama}
             fill
-            sizes='80px'
+            sizes='64px'
             className='rounded-lg object-cover'
           />
         ) : (
