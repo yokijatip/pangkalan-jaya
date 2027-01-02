@@ -15,12 +15,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRouter } from 'next/navigation';
 import { useNotificationStore } from '../utils/store';
 
-const actionRoutes: Record<string, string> = {
-  view: '/dashboard/overview',
-  'view-product': '/dashboard/product',
-  billing: '/dashboard/overview'
-};
-
 export default function NotificationsPage() {
   const { notifications, markAsRead, markAllAsRead, unreadCount } = useNotificationStore();
   const router = useRouter();
@@ -56,15 +50,12 @@ export default function NotificationsPage() {
             title={notification.title}
             body={notification.body}
             status={notification.status}
-            createdAt={notification.createdAt}
             actions={notification.actions}
             onMarkAsRead={markAsRead}
-            onAction={(notifId, actionId) => {
-              const route = actionRoutes[actionId];
-              if (route) {
-                markAsRead(notifId);
-                router.push(route);
-              }
+            // the action id is the page to open
+            onAction={(notifId, href) => {
+              markAsRead(notifId);
+              router.push(href);
             }}
           />
         ))}

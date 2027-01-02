@@ -1,53 +1,53 @@
 'use client';
 
-import { useState } from 'react';
 import { toast } from 'sonner';
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import * as z from 'zod';
 import { FieldGroup } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useRole } from '@/features/erp/role';
 import { useAppForm } from '@/lib/form';
-import {
-  DATE_FORMATS,
-  LANGUAGES,
-  TIMEZONES,
-  accountSchema,
-  defaultAccount,
-  defaultProfile,
-  saveSettings
-} from '../utils/settings-data';
+import { createClient } from '@/lib/supabase/client';
 import { FlushDatabaseDialog } from './flush-database-dialog';
 import { SettingsFormActions } from './settings-form-actions';
 import { SettingsSection } from './settings-section';
 
+const sandiSchema = z
+  .object({
+    lama: z.string().min(1, 'Wajib diisi'),
+    baru: z.string().min(8, 'Minimal 8 karakter'),
+    ulang: z.string()
+  })
+  .refine((v) => v.baru === v.ulang, { path: ['ulang'], message: 'Tidak sama' });
+
 export function AccountSettings() {
+  const owner = useRole() === 'pemilik';
   const form = useAppForm({
-    defaultValues: defaultAccount,
-    validators: { onSubmit: accountSchema },
+    defaultValues: { lama: '', baru: '', ulang: '' },
+    validators: { onSubmit: sandiSchema },
     onSubmit: async ({ value, formApi }) => {
-      const saved = await saveSettings(value);
-      formApi.reset(saved);
-      toast.success('Account preferences saved');
+      const { auth } = createClient();
+      const { data } = await auth.getUser();
+      // signing in again proves the person at the keyboard knows the current password
+      const cek = await auth.signInWithPassword({
+        email: data.user?.email ?? '',
+        password: value.lama
+      });
+      if (cek.error) {
+        toast.error('Kata sandi lama salah');
+        return;
+      }
+      const { error } = await auth.updateUser({ password: value.baru });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      formApi.reset();
+      toast.success('Kata sandi diganti');
     }
   });
 
   return (
     <div className='flex flex-col gap-10'>
-      <SettingsSection
-        title='Account'
-        description='Language, region and how dates are shown across the dashboard.'
-      >
+      <SettingsSection title='Kata sandi' description='Ganti kata sandi untuk masuk.'>
         <form
           noValidate
           onSubmit={(e) => {
@@ -57,121 +57,56 @@ export function AccountSettings() {
         >
           <FieldGroup>
             <form.AppField
-              name='language'
+              name='lama'
               children={(field) => (
-                <field.SelectField
-                  label='Language'
-                  description='The language used for the interface.'
-                  options={LANGUAGES}
+                <field.TextField
+                  label='Kata sandi lama'
+                  type='password'
+                  required
+                  autoComplete='current-password'
                 />
               )}
             />
             <form.AppField
-              name='timezone'
+              name='baru'
               children={(field) => (
-                <field.ComboboxField
-                  label='Timezone'
-                  description='Used for timestamps, reports and scheduled emails.'
-                  options={TIMEZONES}
-                  placeholder='Select a timezone'
-                  searchPlaceholder='Search timezones...'
-                  emptyMessage='No timezone found.'
+                <field.TextField
+                  label='Kata sandi baru'
+                  type='password'
+                  required
+                  autoComplete='new-password'
                 />
               )}
             />
             <form.AppField
-              name='dateFormat'
+              name='ulang'
               children={(field) => (
-                <field.RadioGroupField label='Date format' options={DATE_FORMATS} />
+                <field.TextField
+                  label='Ulangi kata sandi baru'
+                  type='password'
+                  required
+                  autoComplete='new-password'
+                />
               )}
             />
             <form.AppForm>
-              <SettingsFormActions label='Save preferences' />
+              <SettingsFormActions label='Ganti kata sandi' />
             </form.AppForm>
           </FieldGroup>
         </form>
       </SettingsSection>
 
-      <DangerZone />
+      {owner && (
+        <section className='border-destructive/30 flex flex-col gap-4 rounded-xl border p-4 sm:p-6'>
+          <div className='flex flex-col gap-1'>
+            <h3 className='text-destructive font-medium'>Zona berbahaya</h3>
+            <p className='text-muted-foreground text-sm'>Tindakan ini tidak bisa dibatalkan.</p>
+          </div>
+          <div className='flex flex-wrap gap-2'>
+            <FlushDatabaseDialog />
+          </div>
+        </section>
+      )}
     </div>
-  );
-}
-
-function DangerZone() {
-  const owner = useRole() === 'pemilik';
-
-  return (
-    <section className='border-destructive/30 flex flex-col gap-4 rounded-xl border p-4 sm:p-6'>
-      <div className='flex flex-col gap-1'>
-        <h3 className='text-destructive font-medium'>Danger zone</h3>
-        <p className='text-muted-foreground text-sm'>
-          These actions are permanent. Download your data first if you might need it.
-        </p>
-      </div>
-      <div className='flex flex-wrap gap-2'>
-        <Button
-          variant='outline'
-          onClick={() => toast.success('Export started. We’ll email you a download link.')}
-        >
-          Export data
-        </Button>
-        <DeleteAccountDialog />
-        {owner && <FlushDatabaseDialog />}
-      </div>
-    </section>
-  );
-}
-
-/** Asks for the username before enabling delete, like GitHub and Vercel do. */
-function DeleteAccountDialog() {
-  const [open, setOpen] = useState(false);
-  const [confirmText, setConfirmText] = useState('');
-  const confirmValue = defaultProfile.username;
-
-  return (
-    <AlertDialog
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) setConfirmText('');
-      }}
-    >
-      <AlertDialogTrigger render={<Button variant='destructive' />}>
-        Delete account
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This removes your profile, workspaces and all their data. It can&apos;t be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='delete-confirm' className='font-normal'>
-            Type <span className='font-mono font-medium'>{confirmValue}</span> to confirm
-          </Label>
-          <Input
-            id='delete-confirm'
-            value={confirmText}
-            onChange={(e) => setConfirmText(e.target.value)}
-            autoComplete='off'
-          />
-        </div>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button
-            variant='destructive'
-            disabled={confirmText !== confirmValue}
-            onClick={() => {
-              setOpen(false);
-              setConfirmText('');
-              toast.info('Demo only: your account was not deleted.');
-            }}
-          >
-            Delete account
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }

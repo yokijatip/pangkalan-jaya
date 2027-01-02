@@ -1,4 +1,5 @@
 import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query';
+import { notifikasiQueries } from '@/features/notifications/api/queries';
 import { transaksiQueries } from '@/features/keuangan/api/queries';
 import { productQueries } from '@/features/products/api/queries';
 import { createOrder, deleteOrder, getOrders, updateOrder } from './service';
@@ -16,8 +17,8 @@ export const orderQueries = {
 /** An order also moves money and stock, so those lists reload with it. */
 export const refreshOrders = (queryClient: QueryClient) =>
   Promise.all(
-    [orderQueries.all(), transaksiQueries.all(), productQueries.all()].map((queryKey) =>
-      queryClient.invalidateQueries({ queryKey })
+    [orderQueries.all(), transaksiQueries.all(), productQueries.all(), notifikasiQueries.all()].map(
+      (queryKey) => queryClient.invalidateQueries({ queryKey })
     )
   );
 

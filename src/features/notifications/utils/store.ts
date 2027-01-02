@@ -1,59 +1,35 @@
+import { useQuery } from '@tanstack/react-query';
 import { create } from 'zustand';
-// import { persist } from 'zustand/middleware';
-import type { NotificationStatus, NotificationAction } from '@/components/ui/notification-card';
+import { persist } from 'zustand/middleware';
+import { notifikasiQueries } from '../api/queries';
 
-export type Notification = {
-  id: string;
-  title: string;
-  body: string;
-  status: NotificationStatus;
-  createdAt: string;
-  actions?: NotificationAction[];
-};
-
-type NotificationState = {
-  notifications: Notification[];
-  markAsRead: (id: string) => void;
-  markAllAsRead: () => void;
-  removeNotification: (id: string) => void;
-  addNotification: (notification: Omit<Notification, 'status'>) => void;
-  unreadCount: () => number;
-};
-
-export const useNotificationStore = create<NotificationState>()(
-  // To enable persistence across refreshes, uncomment the persist wrapper below:
-  // persist(
-  (set, get) => ({
-    notifications: [],
-
-    markAsRead: (id) =>
-      set((state) => ({
-        notifications: state.notifications.map((n) =>
-          n.id === id ? { ...n, status: 'read' as const } : n
-        )
-      })),
-
-    markAllAsRead: () =>
-      set((state) => ({
-        notifications: state.notifications.map((n) => ({
-          ...n,
-          status: 'read' as const
-        }))
-      })),
-
-    removeNotification: (id) =>
-      set((state) => ({
-        notifications: state.notifications.filter((n) => n.id !== id)
-      })),
-
-    addNotification: (notification) =>
-      set((state) => ({
-        notifications: [{ ...notification, status: 'unread' as const }, ...state.notifications]
-      })),
-
-    unreadCount: () => get().notifications.filter((n) => n.status === 'unread').length
-  })
-  //   ,
-  //   { name: 'notifications' }
-  // )
+/** Which notifications were read, remembered on this device only. */
+const useReadStore = create<{ readIds: string[]; read: (ids: string[]) => void }>()(
+  persist(
+    (set) => ({
+      readIds: [],
+      // shortcut: keeps the latest 500 ids, plenty for one shop
+      read: (ids) => set((s) => ({ readIds: [...new Set([...s.readIds, ...ids])].slice(-500) }))
+    }),
+    { name: 'notifikasi-dibaca' }
+  )
 );
+
+export function useNotificationStore() {
+  const { data = [] } = useQuery(notifikasiQueries.list());
+  const { readIds, read } = useReadStore();
+  const notifications = data.map((n) => ({
+    id: n.id,
+    title: n.title,
+    body: n.body,
+    status: readIds.includes(n.id) ? ('read' as const) : ('unread' as const),
+    actions: [{ id: n.href, label: 'Lihat', type: 'redirect' as const }]
+  }));
+
+  return {
+    notifications,
+    markAsRead: (id: string) => read([id]),
+    markAllAsRead: () => read(notifications.map((n) => n.id)),
+    unreadCount: () => notifications.filter((n) => n.status === 'unread').length
+  };
+}

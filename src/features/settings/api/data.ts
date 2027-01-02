@@ -1,5 +1,6 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
+import type { Profil, UbahProfil } from './types';
 
 /** Role and password are checked inside the database function. Accounts are kept. */
 export async function kosongkanDatabase(sandi: string) {
@@ -23,4 +24,27 @@ async function kosongkanBucket(
       throw new Error('Data terhapus, tetapi foto gagal dihapus');
     }
   }
+}
+
+export async function getProfil(): Promise<Profil> {
+  const db = await createClient();
+  const { data: auth } = await db.auth.getClaims();
+  if (!auth) throw new Error('Belum masuk');
+  const { data, error } = await db
+    .from('profil')
+    .select('id, nama, email, telepon, peran, foto')
+    .eq('id', auth.claims.sub)
+    .single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function ubahProfil({ nama, telepon, foto }: UbahProfil) {
+  const db = await createClient();
+  const { error } = await db.rpc('ubah_profil', {
+    p_nama: nama,
+    p_telepon: telepon,
+    p_foto: foto
+  });
+  if (error) throw new Error(error.message);
 }

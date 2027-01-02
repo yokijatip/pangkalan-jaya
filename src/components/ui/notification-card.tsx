@@ -107,7 +107,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
             )}
           >
             {title}
-            {isUnread && <span className='sr-only'> (unread)</span>}
+            {isUnread && <span className='sr-only'> (belum dibaca)</span>}
           </h3>
           {createdAt && (
             // Relative time ("5m ago") differs between the server render and the browser;
@@ -162,7 +162,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
                 variant='ghost'
                 size='icon-xs'
                 onClick={() => onMarkAsRead(id)}
-                aria-label='Mark as read'
+                aria-label='Tandai dibaca'
                 className='text-muted-foreground'
               >
                 <Icons.check />

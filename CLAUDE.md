@@ -60,6 +60,8 @@ Sudah jalan:
 - Produksi (`src/features/erp/`) ada di menu. Fitur Bahan sudah dihapus atas permintaan pemilik; tabel `bahan` dan `bahan_harga` masih ada di database. Stok produk bertambah lewat produksi dan berkurang saat pesanan `dikirim`.
 - Keuangan, khusus pemilik: ringkasan, pemasukan, pengeluaran (toko, metode bayar, catatan, foto nota di bucket privat `nota`), aset & utang, laporan & tutup buku (`src/features/keuangan/`). Aset & utang dan laporan & tutup buku disembunyikan dari menu (`hiddenNavGroups`) sejak 2 Januari 2027 agar sederhana; Ringkasan hanya saldo kas, pemasukan, pengeluaran, laba, piutang. Pemasukan dan pengeluaran sama-sama di tabel `biaya`.
 - Halaman motif, biaya, laporan sudah ada (`src/features/erp/`), tetapi disembunyikan dari menu; menunya di `src/config/nav-config.erp.ts`.
+- Pengaturan: profil (nama, HP, foto di bucket `avatar`, lewat fungsi `ubah_profil`), ganti kata sandi, tampilan.
+- Notifikasi (`src/features/notifications/`) dihitung dari data: tenggat ≤3 hari dan stok ≤10. Status dibaca disimpan per perangkat.
 - Logo, ikon PWA, tema `pangkalan-jaya`.
 
 Catatan:

@@ -15,7 +15,7 @@ export function SettingsFormActions({ label = 'Save changes' }: { label?: string
           <SubmitButton disabled={!isDirty}>{label}</SubmitButton>
           {isDirty && (
             <Button type='button' variant='ghost' onClick={() => form.reset()}>
-              Discard
+              Batalkan
             </Button>
           )}
         </div>

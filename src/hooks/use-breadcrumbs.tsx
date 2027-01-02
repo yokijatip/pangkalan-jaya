@@ -12,6 +12,8 @@ const labels: Record<string, string> = {
   notifications: 'Notifikasi',
   settings: 'Pengaturan',
   profile: 'Profil',
+  account: 'Akun',
+  appearance: 'Tampilan',
   aset: 'Aset & Utang'
 };
 
